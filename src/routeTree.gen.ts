@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedControlRouteImport } from './routes/_authenticated/control'
+import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
 import { Route as OutputSessionRouteImport } from './routes/output.$session'
+import { Route as AuthenticatedTemplatesIndexRouteImport } from './routes/_authenticated/templates.index'
+import { Route as AuthenticatedTemplatesIdRouteImport } from './routes/_authenticated/templates.$id'
 import { Route as ApiPublicOutputSessionRouteImport } from './routes/api/public/output.$session'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,11 +38,28 @@ const AuthenticatedControlRoute = AuthenticatedControlRouteImport.update({
   path: '/control',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const OutputSessionRoute = OutputSessionRouteImport.update({
   id: '/output/$session',
   path: '/output/$session',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedTemplatesIndexRoute =
+  AuthenticatedTemplatesIndexRouteImport.update({
+    id: '/templates/',
+    path: '/templates/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTemplatesIdRoute =
+  AuthenticatedTemplatesIdRouteImport.update({
+    id: '/templates/$id',
+    path: '/templates/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicOutputSessionRoute = ApiPublicOutputSessionRouteImport.update({
   id: '/api/public/output/$session',
   path: '/api/public/output/$session',
@@ -50,14 +70,20 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/control': typeof AuthenticatedControlRoute
+  '/setup': typeof AuthenticatedSetupRoute
   '/output/$session': typeof OutputSessionRoute
+  '/templates/$id': typeof AuthenticatedTemplatesIdRoute
+  '/templates/': typeof AuthenticatedTemplatesIndexRoute
   '/api/public/output/$session': typeof ApiPublicOutputSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/control': typeof AuthenticatedControlRoute
+  '/setup': typeof AuthenticatedSetupRoute
   '/output/$session': typeof OutputSessionRoute
+  '/templates/$id': typeof AuthenticatedTemplatesIdRoute
+  '/templates': typeof AuthenticatedTemplatesIndexRoute
   '/api/public/output/$session': typeof ApiPublicOutputSessionRoute
 }
 export interface FileRoutesById {
@@ -66,7 +92,10 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/control': typeof AuthenticatedControlRoute
+  '/_authenticated/setup': typeof AuthenticatedSetupRoute
   '/output/$session': typeof OutputSessionRoute
+  '/_authenticated/templates/$id': typeof AuthenticatedTemplatesIdRoute
+  '/_authenticated/templates/': typeof AuthenticatedTemplatesIndexRoute
   '/api/public/output/$session': typeof ApiPublicOutputSessionRoute
 }
 export interface FileRouteTypes {
@@ -75,14 +104,20 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/control'
+    | '/setup'
     | '/output/$session'
+    | '/templates/$id'
+    | '/templates/'
     | '/api/public/output/$session'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/control'
+    | '/setup'
     | '/output/$session'
+    | '/templates/$id'
+    | '/templates'
     | '/api/public/output/$session'
   id:
     | '__root__'
@@ -90,7 +125,10 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/control'
+    | '/_authenticated/setup'
     | '/output/$session'
+    | '/_authenticated/templates/$id'
+    | '/_authenticated/templates/'
     | '/api/public/output/$session'
   fileRoutesById: FileRoutesById
 }
@@ -132,12 +170,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedControlRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/setup': {
+      id: '/_authenticated/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof AuthenticatedSetupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/output/$session': {
       id: '/output/$session'
       path: '/output/$session'
       fullPath: '/output/$session'
       preLoaderRoute: typeof OutputSessionRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/templates/': {
+      id: '/_authenticated/templates/'
+      path: '/templates'
+      fullPath: '/templates/'
+      preLoaderRoute: typeof AuthenticatedTemplatesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/templates/$id': {
+      id: '/_authenticated/templates/$id'
+      path: '/templates/$id'
+      fullPath: '/templates/$id'
+      preLoaderRoute: typeof AuthenticatedTemplatesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/output/$session': {
       id: '/api/public/output/$session'
@@ -151,10 +210,16 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedControlRoute: typeof AuthenticatedControlRoute
+  AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
+  AuthenticatedTemplatesIdRoute: typeof AuthenticatedTemplatesIdRoute
+  AuthenticatedTemplatesIndexRoute: typeof AuthenticatedTemplatesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedControlRoute: AuthenticatedControlRoute,
+  AuthenticatedSetupRoute: AuthenticatedSetupRoute,
+  AuthenticatedTemplatesIdRoute: AuthenticatedTemplatesIdRoute,
+  AuthenticatedTemplatesIndexRoute: AuthenticatedTemplatesIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
