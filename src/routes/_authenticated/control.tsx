@@ -56,7 +56,7 @@ function Control() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [scriptureTpl, setScriptureTpl] = useState<string>("");
 
-  const scriptureTemplates = (templates.data ?? []).filter((t) => t.kind === "scripture");
+  const scriptureTemplates = [...(templates.data ?? [])].sort((a, b) => Number(b.kind === "scripture") - Number(a.kind === "scripture"));
   const activeScripture = scriptureTemplates.find((t) => t.id === scriptureTpl) ?? scriptureTemplates[0];
 
   const act = useCallback(
@@ -163,7 +163,7 @@ function Control() {
                 <label className="flex max-w-md items-center gap-3 text-sm text-muted-foreground">
                   Style
                   <select className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={activeScripture?.id ?? ""} onChange={(e) => setScriptureTpl(e.target.value)}>
-                    {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.kind !== "scripture" ? ` (${t.kind})` : ""}</option>)}
                   </select>
                 </label>
                 <ScripturePanel onPreview={previewVerse} canEdit={canEdit} />

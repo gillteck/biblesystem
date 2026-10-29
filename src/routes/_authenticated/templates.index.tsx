@@ -7,6 +7,13 @@ import { templatesQuery, type TemplateRow } from "@/lib/templates";
 import { GraphicStage } from "@/components/broadcast/GraphicRenderer";
 import { useMe } from "@/hooks/use-role";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import type { Layout } from "@/lib/graphics";
+
+const KINDS = ["scripture", "welcome", "service", "preacher", "announcement", "thanks", "custom"];
 
 export const Route = createFileRoute("/_authenticated/templates/")({
   head: () => ({
@@ -29,6 +36,10 @@ function Templates() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const canEdit = !!useMe().data?.isOperator;
+  const [open, setOpen] = useState(false);
+  const [nn, setNn] = useState("New template");
+  const [nk, setNk] = useState("custom");
+  const [nl, setNl] = useState<Layout>("fullscreen");
 
   async function insert(t: Pick<TemplateRow, "name" | "kind" | "layout" | "design">) {
     const { data, error } = await supabase.from("templates").insert({ ...t, design: t.design as never }).select("id").single();
@@ -48,9 +59,20 @@ function Templates() {
       <div className="mb-4 flex items-center">
         <h1 className="font-display text-3xl font-semibold">Templates</h1>
         <Button className="ml-auto" disabled={!canEdit}
-          onClick={() => insert({ name: "New template", kind: "custom", layout: "fullscreen", design: { background: "transparent", transition: "fade", elements: [{ id: "t1", type: "text", x: 260, y: 440, w: 1400, h: 200, z: 1, opacity: 1, text: "{{title}}", fontFamily: "Inter Tight", fontSize: 80, fontWeight: 700, color: "#ffffff", align: "center" }] } })}>
+          onClick={() => setOpen(true)}>
           <Plus /> New template
         </Button>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Create a template</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div className="space-y-1"><Label htmlFor="nn">Name</Label><Input id="nn" value={nn} onChange={(e) => setNn(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="nk">Used for</Label><select id="nk" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={nk} onChange={(e) => setNk(e.target.value)}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select></div>
+              <div className="space-y-1"><Label htmlFor="nl">Shape</Label><select id="nl" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={nl} onChange={(e) => setNl(e.target.value as Layout)}><option value="fullscreen">Full screen</option><option value="lowerthird">Lower third</option></select></div>
+            </div>
+            <DialogFooter><Button disabled={!nn.trim()} onClick={() => { setOpen(false); void insert({ name: nn.trim(), kind: nk, layout: nl, design: { background: "transparent", transition: "fade", elements: [{ id: "t1", type: "text", x: 260, y: 440, w: 1400, h: 200, z: 1, opacity: 1, text: "{{title}}", fontFamily: "Inter Tight", fontSize: 80, fontWeight: 700, color: "#ffffff", align: "center" }] } }); }}>Create &amp; edit</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
       {q.isLoading && <p className="text-muted-foreground">Loading…</p>}
       {q.error && <p className="text-destructive">{(q.error as Error).message}</p>}

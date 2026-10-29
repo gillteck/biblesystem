@@ -34,7 +34,7 @@ export function QuickPanel({
   return (
     <div className="space-y-3">
       {quick.filter((q) => !kind || q.kind === kind).map((q) => {
-        const options = templates.filter((t) => t.kind === q.kind || (q.kind === "announcement" && t.kind === "custom"));
+        const options = [...templates].sort((a, b) => Number(b.kind === q.kind) - Number(a.kind === q.kind));
         const v: QuickVal = values[q.kind] ?? { title: q.title, subtitle: q.subtitle };
         const tpl = options.find((t) => t.id === v.templateId) ?? options[0];
         const set = (patch: Partial<QuickVal>) => setValues((s) => ({ ...s, [q.kind]: { ...v, ...s[q.kind], ...patch } }));
@@ -53,7 +53,7 @@ export function QuickPanel({
                   value={tpl?.id ?? ""}
                   onChange={(e) => set({ templateId: e.target.value })}
                 >
-                  {options.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  {options.map((t) => <option key={t.id} value={t.id}>{t.name}{t.kind !== q.kind ? ` (${t.kind})` : ""}</option>)}
                 </select>
                 <Button size="sm" variant="preview" disabled={!tpl || !canEdit} onClick={() => tpl && onPreview(tpl, { title: v.title, subtitle: v.subtitle }, `${q.label}: ${v.title}`)}>
                   <Eye /> Preview
