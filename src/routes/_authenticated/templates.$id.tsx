@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowDown, ArrowLeft, ArrowUp, Image, Save, Square, Trash2, Type } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Image, Save, Square, Trash2, Type, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { STAGE_W, designSchema, type Design, type GraphicElement, type Layout } from "@/lib/graphics";
 import { templatesQuery } from "@/lib/templates";
@@ -45,6 +45,9 @@ function Editor() {
   const [saving, setSaving] = useState(false);
   const [sample, setSample] = useState<Record<string, string>>({ text: "For God so loved the world…", reference: "John 3:16", translation: "KJV", title: "Title", subtitle: "Subtitle" });
   const stageRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const replaceTarget = useRef<string | null>(null);
 
   useEffect(() => {
     if (tpl && !design) { setName(tpl.name); setKind(tpl.kind); setLayout(tpl.layout); setDesign(structuredClone(tpl.design)); }
@@ -65,6 +68,31 @@ function Editor() {
       ...(type === "image" ? { src: "" } : {}) };
     update({ ...design, elements: [...design.elements, el] }); setSel(el.id);
   };
+
+  async function uploadImage(file: File) {
+    if (!design) return;
+    if (!file.type.startsWith("image/")) { toast.error("Please choose an image file"); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error("Image must be under 10 MB"); return; }
+    setUploading(true);
+    const path = `${id}/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase() || "png"}`;
+    const up = await supabase.storage.from("template-assets").upload(path, file, { contentType: file.type });
+    if (up.error) { setUploading(false); toast.error(`Upload failed: ${up.error.message}`); return; }
+    const signed = await supabase.storage.from("template-assets").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+    setUploading(false);
+    if (signed.error || !signed.data) { toast.error("Could not create image link"); return; }
+    const src = signed.data.signedUrl;
+    const target = replaceTarget.current;
+    replaceTarget.current = null;
+    if (target) { patchEl(target, { src }); toast.success("Image replaced"); return; }
+    const img = await new Promise<{ w: number; h: number }>((res) => { const i = new window.Image(); i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => res({ w: 600, h: 400 }); i.src = src; });
+    const k = Math.min(1, 1200 / img.w, 700 / img.h);
+    const w = Math.round(img.w * k), h = Math.round(img.h * k);
+    const z = Math.max(0, ...design.elements.map((e) => e.z)) + 1;
+    const el: GraphicElement = { id: crypto.randomUUID().slice(0, 8), type: "image", x: Math.round((1920 - w) / 2), y: Math.round((1080 - h) / 2), w, h, z, opacity: 1, src };
+    update({ ...design, elements: [...design.elements, el] }); setSel(el.id);
+    toast.success("Image added — remember to save");
+  }
+  const pickFile = (target: string | null) => { replaceTarget.current = target; fileRef.current?.click(); };
 
   function startDrag(e: React.PointerEvent, el: GraphicElement, mode: "move" | "resize") {
     if (!canEdit) return;
@@ -109,8 +137,10 @@ function Editor() {
         <div className="flex gap-1">
           <Button size="sm" variant="secondary" onClick={() => addEl("text")} aria-label="Add text"><Type /></Button>
           <Button size="sm" variant="secondary" onClick={() => addEl("rect")} aria-label="Add shape"><Square /></Button>
-          <Button size="sm" variant="secondary" onClick={() => addEl("image")} aria-label="Add image"><Image /></Button>
+          <Button size="sm" variant="secondary" onClick={() => addEl("image")} aria-label="Add image from link"><Image /></Button>
         </div>
+        <Button size="sm" className="w-full" variant="secondary" disabled={!canEdit || uploading} onClick={() => pickFile(null)}><Upload /> {uploading ? "Uploading…" : "Upload photo from PC"}</Button>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Choose image file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void uploadImage(f); }} />
         <ul aria-label="Layers" className="space-y-1">
           {layers.map((l) => (
             <li key={l.id}><button type="button" onClick={() => setSel(l.id)} className={`w-full truncate rounded px-2 py-1 text-left text-xs ${sel === l.id ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
@@ -169,7 +199,7 @@ function Editor() {
                 <div><Label htmlFor="rd">Radius</Label><Input id="rd" type="number" value={selected.radius ?? 0} onChange={(e) => patchEl(selected.id, { radius: Number(e.target.value) })} /></div>
               </div>
             )}
-            {selected.type === "image" && <div><Label htmlFor="src">Image URL (https)</Label><Input id="src" value={selected.src ?? ""} onChange={(e) => patchEl(selected.id, { src: e.target.value })} /></div>}
+            {selected.type === "image" && <div className="space-y-2"><Button size="sm" variant="secondary" className="w-full" disabled={!canEdit || uploading} onClick={() => pickFile(selected.id)}><Upload /> Replace with photo from PC</Button><Label htmlFor="src">or image link (https)</Label><Input id="src" value={selected.src ?? ""} onChange={(e) => patchEl(selected.id, { src: e.target.value })} /></div>}
             <div className="flex gap-1">
               <Button size="sm" variant="secondary" aria-label="Bring forward" onClick={() => patchEl(selected.id, { z: selected.z + 1 })}><ArrowUp /></Button>
               <Button size="sm" variant="secondary" aria-label="Send backward" onClick={() => patchEl(selected.id, { z: selected.z - 1 })}><ArrowDown /></Button>
