@@ -14,16 +14,213 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bible_translations: {
+        Row: {
+          code: string
+          license: string
+          name: string
+        }
+        Insert: {
+          code: string
+          license: string
+          name: string
+        }
+        Update: {
+          code?: string
+          license?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      bible_verses: {
+        Row: {
+          book: string
+          book_order: number
+          chapter: number
+          text: string
+          translation: string
+          verse: number
+        }
+        Insert: {
+          book: string
+          book_order: number
+          chapter: number
+          text: string
+          translation: string
+          verse: number
+        }
+        Update: {
+          book?: string
+          book_order?: number
+          chapter?: number
+          text?: string
+          translation?: string
+          verse?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bible_verses_translation_fkey"
+            columns: ["translation"]
+            isOneToOne: false
+            referencedRelation: "bible_translations"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      broadcast_sessions: {
+        Row: {
+          blackout: boolean
+          id: string
+          live: Json | null
+          name: string
+          preview: Json | null
+          revision: number
+          updated_at: string
+          updated_by: string | null
+          visible: boolean
+        }
+        Insert: {
+          blackout?: boolean
+          id: string
+          live?: Json | null
+          name: string
+          preview?: Json | null
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+          visible?: boolean
+        }
+        Update: {
+          blackout?: boolean
+          id?: string
+          live?: Json | null
+          name?: string
+          preview?: Json | null
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+          visible?: boolean
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      saved_verses: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          position: number
+          reference: string
+          text: string
+          translation: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          position?: number
+          reference: string
+          text: string
+          translation: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          position?: number
+          reference?: string
+          text?: string
+          translation?: string
+        }
+        Relationships: []
+      }
+      templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          design: Json
+          id: string
+          kind: string
+          layout: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          design: Json
+          id?: string
+          kind?: string
+          layout?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          design?: Json
+          id?: string
+          kind?: string
+          layout?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_operator: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "operator" | "viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +347,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "operator", "viewer"],
+    },
   },
 } as const
