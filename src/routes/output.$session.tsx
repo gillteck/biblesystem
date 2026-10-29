@@ -43,7 +43,7 @@ function Output() {
           fixed
           design={out.graphic.design}
           data={out.graphic.data}
-          animKey={`${state?.revision}-${out.graphic.label}`}
+          animKey={`${out.graphic.templateId}-${out.graphic.label}`}
         />
       )}
     </div>
