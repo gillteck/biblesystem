@@ -10,11 +10,34 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedControlRouteImport } from './routes/_authenticated/control'
+import { Route as OutputSessionRouteImport } from './routes/output.$session'
 import { Route as ApiPublicOutputSessionRouteImport } from './routes/api/public/output.$session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedControlRoute = AuthenticatedControlRouteImport.update({
+  id: '/control',
+  path: '/control',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const OutputSessionRoute = OutputSessionRouteImport.update({
+  id: '/output/$session',
+  path: '/output/$session',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicOutputSessionRoute = ApiPublicOutputSessionRouteImport.update({
@@ -25,27 +48,57 @@ const ApiPublicOutputSessionRoute = ApiPublicOutputSessionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/control': typeof AuthenticatedControlRoute
+  '/output/$session': typeof OutputSessionRoute
   '/api/public/output/$session': typeof ApiPublicOutputSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/control': typeof AuthenticatedControlRoute
+  '/output/$session': typeof OutputSessionRoute
   '/api/public/output/$session': typeof ApiPublicOutputSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/control': typeof AuthenticatedControlRoute
+  '/output/$session': typeof OutputSessionRoute
   '/api/public/output/$session': typeof ApiPublicOutputSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/output/$session'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/control'
+    | '/output/$session'
+    | '/api/public/output/$session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/output/$session'
-  id: '__root__' | '/' | '/api/public/output/$session'
+  to:
+    | '/'
+    | '/auth'
+    | '/control'
+    | '/output/$session'
+    | '/api/public/output/$session'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/control'
+    | '/output/$session'
+    | '/api/public/output/$session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  OutputSessionRoute: typeof OutputSessionRoute
   ApiPublicOutputSessionRoute: typeof ApiPublicOutputSessionRoute
 }
 
@@ -58,6 +111,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/control': {
+      id: '/_authenticated/control'
+      path: '/control'
+      fullPath: '/control'
+      preLoaderRoute: typeof AuthenticatedControlRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/output/$session': {
+      id: '/output/$session'
+      path: '/output/$session'
+      fullPath: '/output/$session'
+      preLoaderRoute: typeof OutputSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/output/$session': {
       id: '/api/public/output/$session'
       path: '/api/public/output/$session'
@@ -68,8 +149,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedControlRoute: typeof AuthenticatedControlRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedControlRoute: AuthenticatedControlRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  OutputSessionRoute: OutputSessionRoute,
   ApiPublicOutputSessionRoute: ApiPublicOutputSessionRoute,
 }
 export const routeTree = rootRouteImport
