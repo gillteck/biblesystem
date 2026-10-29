@@ -84,7 +84,10 @@ function Control() {
   };
   const sendVerseLive = (v: { reference: string; text: string; translation: string }) => {
     if (!activeScripture) { toast.error("No scripture template available"); return; }
-    act({ type: "send_live", graphic: makeGraphic(activeScripture, v, v.reference) }, `${v.reference} is live`);
+    // Saved-verse rows carry extra DB fields (note, position, created_by, created_at);
+    // the action schema only accepts string values, so pass just the verse fields.
+    const verse = { reference: v.reference, text: v.text, translation: v.translation };
+    act({ type: "send_live", graphic: makeGraphic(activeScripture, verse, verse.reference) }, `${verse.reference} is live`);
   };
 
   const take = () => (state?.preview ? act({ type: "take" }, "Sent to live") : toast.error("Preview is empty"));
