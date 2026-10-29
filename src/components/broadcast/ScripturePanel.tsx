@@ -116,7 +116,7 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Select value={translation} onValueChange={(v) => { setTranslation(v); setBook(""); setChapter(null); }}>
           <SelectTrigger aria-label="Translation"><SelectValue placeholder="Translation" /></SelectTrigger>
           <SelectContent>
@@ -149,7 +149,7 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
       </form>
 
       <div className="overflow-hidden rounded-md border border-border bg-card">
-        <div className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs font-semibold uppercase">
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-xs font-semibold uppercase">
           <List className="h-4 w-4 shrink-0 text-primary" />
           <span>{search ? `Results for ${search}` : book && chapter != null ? `${book} ${chapter}` : "Scripture"} — {verses.data?.length ?? 0} verses</span>
         </div>
@@ -158,13 +158,13 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
         {verses.error && <li className="text-sm text-destructive">{(verses.error as Error).message}</li>}
         {verses.data?.length === 0 && <li className="text-sm text-muted-foreground">No verses found.</li>}
         {verses.data?.map((v) => (
-          <li key={`${v.book_order}-${v.chapter}-${v.verse}`} className="grid grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 p-3 hover:bg-secondary/50 sm:grid-cols-[34px_minmax(0,1fr)_auto]">
+          <li key={`${v.book_order}-${v.chapter}-${v.verse}`} className="grid grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 hover:bg-secondary/50 xl:grid-cols-[34px_minmax(0,1fr)_auto]">
             <span className="mt-0.5 rounded bg-secondary px-1 py-1 text-center font-mono text-[10px] text-primary">v{v.verse}</span>
             <div className="min-w-0">
               <p className="break-words text-sm leading-relaxed">{v.text}</p>
-              <p className="mt-1 font-mono text-[10px] text-muted-foreground">{verseRef(v)} ({v.translation})</p>
+              <p className="mt-2 font-mono text-xs text-muted-foreground">{verseRef(v)} ({v.translation})</p>
             </div>
-            <div className="col-start-2 flex gap-1 sm:col-start-auto">
+            <div className="col-start-2 flex gap-2 xl:col-start-auto">
               <Button size="icon" className="h-8 w-8" variant="outline" title={`Save ${verseRef(v)} to preacher queue`} aria-label={`Save ${verseRef(v)} to preacher queue`} disabled={!canEdit} onClick={() => save(v)}>
                 <Bookmark />
               </Button>
