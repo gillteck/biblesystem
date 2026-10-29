@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function QueuePanel({ onPreview, canEdit }: { onPreview: (v: { reference: string; text: string; translation: string }) => void; canEdit: boolean }) {
+type V = { reference: string; text: string; translation: string };
+export function QueuePanel({ onPreview, onSendLive, canEdit }: { onPreview: (v: V) => void; onSendLive?: (v: V) => void; canEdit: boolean }) {
   const qc = useQueryClient();
   const list = useQuery({
     queryKey: ["saved-verses"],
@@ -45,13 +46,14 @@ export function QueuePanel({ onPreview, canEdit }: { onPreview: (v: { reference:
   return (
     <ol className="divide-y divide-border" aria-label="Preacher queue">
       {list.data.map((v, i) => (
-        <li key={v.id} className="py-3 first:pt-0 last:pb-0">
+        <li key={v.id} title="Click to preview, double-click to send live" className="cursor-pointer select-none py-3 first:pt-0 last:pb-0 hover:bg-secondary/50" onClick={(e) => { if (canEdit && e.detail === 1 && !(e.target as HTMLElement).closest("button,input")) onPreview(v); }} onDoubleClick={(e) => { if (canEdit && !(e.target as HTMLElement).closest("button,input")) onSendLive?.(v); }}>
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-muted-foreground">{i + 1}</span>
             <span className="font-mono text-sm text-primary">{v.reference}</span>
             <span className="text-xs text-muted-foreground">{v.translation}</span>
             <div className="ml-auto flex gap-1">
               <Button size="sm" variant="preview" disabled={!canEdit} onClick={() => onPreview(v)}><Eye /> Preview</Button>
+              <Button size="sm" variant="take" disabled={!canEdit} onClick={() => onSendLive?.(v)}>Live</Button>
               <Button size="icon" variant="ghost" disabled={!canEdit} aria-label={`Remove ${v.reference}`} onClick={() => remove(v.id)}><Trash2 /></Button>
             </div>
           </div>
