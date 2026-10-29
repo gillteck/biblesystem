@@ -16,6 +16,11 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        take: "bg-live text-live-foreground shadow-lg hover:bg-live/90 font-semibold tracking-wide uppercase",
+        preview: "bg-preview text-preview-foreground shadow hover:bg-preview/90 font-semibold",
+        emergency:
+          "border-2 border-live bg-live/15 text-live-foreground hover:bg-live/30 font-semibold uppercase tracking-wide",
+        emergencyActive: "bg-live text-live-foreground onair-pulse font-semibold uppercase tracking-wide",
       },
       size: {
         default: "h-9 px-4 py-2",

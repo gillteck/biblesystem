@@ -1,24 +1,52 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { Radio, BookOpen, MonitorUp } from "lucide-react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Sanctuary Broadcast — Church livestream graphics" },
+      { name: "description", content: "Scripture, lower thirds and announcements for your livestream, sent live to OBS or vMix." },
+      { property: "og:title", content: "Sanctuary Broadcast" },
+      { property: "og:description", content: "A broadcast graphics desk for church livestreams." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary">Broadcast graphics desk</p>
+      <h1 className="mt-4 max-w-3xl font-display text-6xl font-semibold leading-tight text-foreground md:text-7xl">
+        Put the Word on screen, without missing a beat.
+      </h1>
+      <p className="mt-6 max-w-xl text-muted-foreground">
+        Prepare scripture and service graphics in preview, then take them live to OBS Studio or vMix.
+      </p>
+      <div className="mt-10 flex gap-3">
+        <Button asChild size="lg">
+          <Link to="/control">Open control desk</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link to="/auth">Sign in</Link>
+        </Button>
+      </div>
+      <div className="mt-16 grid max-w-3xl gap-6 text-left sm:grid-cols-3">
+        {[
+          { icon: BookOpen, t: "Scripture tools", d: "Search, queue and preview verses." },
+          { icon: Radio, t: "Preview → Live", d: "Nothing goes on air until you take it." },
+          { icon: MonitorUp, t: "Transparent output", d: "1920×1080 browser sources." },
+        ].map((f) => (
+          <div key={f.t} className="rounded-lg border border-border bg-card p-4">
+            <f.icon className="h-5 w-5 text-primary" />
+            <h2 className="mt-3 font-semibold">{f.t}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

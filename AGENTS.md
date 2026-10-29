@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Broadcast state lives in `broadcast_sessions` (one row per session id); all writes go through `runBroadcastAction` server fn using the pure `applyAction` reducer in `src/lib/graphics.ts` with optimistic `revision` checks — keeps preview/live semantics in one testable place.
+- Graphics embed the full template design in live/preview JSON, so public output routes never need template read access.
+- `/output/$session` is public, client-only, and syncs via realtime + polling (`useBroadcastSession`), keeping the last valid frame on errors.
+- Roles live in `user_roles` (admin/operator/viewer); first sign-up becomes admin, later ones viewer. RLS uses `is_operator`/`has_role`.
+- Bible text comes only from imported `bible_verses`; AI topic finder returns references only.
