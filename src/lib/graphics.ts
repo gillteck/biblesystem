@@ -3,6 +3,9 @@ import { z } from "zod";
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;
 
+export const motionSchema = z.enum(["none", "fade", "slide", "slide-down", "slide-left", "slide-right", "zoom"]);
+export const easingSchema = z.enum(["linear", "ease", "ease-in", "ease-out", "ease-in-out"]);
+
 export const elementSchema = z.object({
   id: z.string().min(1).max(64),
   type: z.enum(["text", "rect", "image"]),
@@ -21,12 +24,18 @@ export const elementSchema = z.object({
   fill: z.string().max(200).optional(),
   radius: z.number().min(0).max(1000).optional(),
   src: z.string().max(2000).optional(),
+  animation: motionSchema.optional(),
+  animationDuration: z.number().min(0).max(10000).optional(),
+  animationDelay: z.number().min(0).max(10000).optional(),
+  animationEasing: easingSchema.optional(),
 });
 export type GraphicElement = z.infer<typeof elementSchema>;
 
 export const designSchema = z.object({
   background: z.string().max(400).default("transparent"),
-  transition: z.enum(["none", "fade", "slide"]).default("fade"),
+  transition: motionSchema.default("fade"),
+  transitionDuration: z.number().min(0).max(10000).optional(),
+  transitionEasing: easingSchema.optional(),
   elements: z.array(elementSchema).max(60),
 });
 export type Design = z.infer<typeof designSchema>;
@@ -122,8 +131,8 @@ export function parseSessionRow(row: unknown): BroadcastState | null {
   return {
     id: r.id,
     name: String(r.name ?? r.id),
-    live: live ? live.data! : null,
-    preview: preview ? preview.data! : null,
+    live: live?.success ? live.data : null,
+    preview: preview?.success ? preview.data : null,
     visible: Boolean(r.visible),
     blackout: Boolean(r.blackout),
     revision: Number(r.revision ?? 0),

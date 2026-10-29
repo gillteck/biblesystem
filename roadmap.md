@@ -1,4 +1,6 @@
 # Desk update
+- [ ] Verify output links and live updates without leaving test content on air.
+- [ ] Add editable template transitions, element animations, timing, and replay.
 - [x] Balance monitor sizes, toolbar spacing, and verse workspace across screen widths.
 - [x] Keep preview and live above the controls and tab workspace.
 - [x] Replace tabs with Scripture, Preacher name, and Service info.

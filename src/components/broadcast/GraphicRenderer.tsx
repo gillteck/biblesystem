@@ -8,12 +8,14 @@ export function GraphicStage({
   fixed,
   children,
   animKey,
+  animate = true,
 }: {
   design: Design | null;
   data: Record<string, string>;
   fixed?: boolean | undefined;
   children?: React.ReactNode;
   animKey?: string | undefined;
+  animate?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(fixed ? 1 : 0);
@@ -41,15 +43,25 @@ export function GraphicStage({
           <div
             key={animKey}
             data-testid="graphic"
-            className={design.transition === "fade" ? "gfx-fade" : design.transition === "slide" ? "gfx-slide" : ""}
-            style={{ position: "absolute", inset: 0, background: design.background }}
+            className="gfx-motion"
+            style={{ position: "absolute", inset: 0, background: design.background,
+              animationName: animate && design.transition !== "none" ? `gfx-${design.transition}` : "none",
+              animationDuration: `${design.transitionDuration ?? (design.transition === "slide" ? 500 : 450)}ms`,
+              animationTimingFunction: design.transitionEasing ?? "ease-out",
+            }}
           >
             {[...design.elements]
               .sort((a, b) => a.z - b.z)
               .map((el) => (
                 <div
                   key={el.id}
+                  className="gfx-motion"
                   style={{
+                    animationName: animate && el.animation && el.animation !== "none" ? `gfx-${el.animation}` : "none",
+                    animationDuration: `${el.animationDuration ?? 450}ms`,
+                    animationDelay: `${el.animationDelay ?? 0}ms`,
+                    animationTimingFunction: el.animationEasing ?? "ease-out",
+                    "--gfx-opacity": el.opacity,
                     position: "absolute",
                     left: el.x,
                     top: el.y,
