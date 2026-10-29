@@ -11,9 +11,9 @@ export function GraphicStage({
 }: {
   design: Design | null;
   data: Record<string, string>;
-  fixed?: boolean;
+  fixed?: boolean | undefined;
   children?: React.ReactNode;
-  animKey?: string;
+  animKey?: string | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(fixed ? 1 : 0);

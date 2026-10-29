@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+type QuickVal = { title: string; subtitle: string; templateId?: string | undefined };
+
 const quick = [
   { kind: "welcome", label: "Welcome", title: "Welcome", subtitle: "We're glad you're worshipping with us" },
   { kind: "service", label: "Service info", title: "Sunday Worship", subtitle: "Sundays at 9:00 & 11:00 AM" },
@@ -23,7 +25,7 @@ export function QuickPanel({
   onPreview: (t: TemplateRow, data: Record<string, string>, label: string) => void;
   canEdit: boolean;
 }) {
-  const [values, setValues] = useState<Record<string, { title: string; subtitle: string; templateId?: string }>>(
+  const [values, setValues] = useState<Record<string, QuickVal>>(
     Object.fromEntries(quick.map((q) => [q.kind, { title: q.title, subtitle: q.subtitle }])),
   );
 
@@ -31,9 +33,9 @@ export function QuickPanel({
     <div className="space-y-3">
       {quick.map((q) => {
         const options = templates.filter((t) => t.kind === q.kind || (q.kind === "announcement" && t.kind === "custom"));
-        const v = values[q.kind];
+        const v: QuickVal = values[q.kind] ?? { title: q.title, subtitle: q.subtitle };
         const tpl = options.find((t) => t.id === v.templateId) ?? options[0];
-        const set = (patch: Partial<typeof v>) => setValues((s) => ({ ...s, [q.kind]: { ...s[q.kind], ...patch } }));
+        const set = (patch: Partial<QuickVal>) => setValues((s) => ({ ...s, [q.kind]: { ...v, ...s[q.kind], ...patch } }));
         return (
           <fieldset key={q.kind} className="rounded-md border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{q.label}</legend>

@@ -111,7 +111,7 @@ export function parseOutputMode(v: unknown): OutputMode {
 /** Accept only rows that look like a broadcast session; used to keep the last valid frame. */
 export function parseSessionRow(row: unknown): BroadcastState | null {
   if (!row || typeof row !== "object") return null;
-  const r = row as Record<string, unknown>;
+  const r = row as { id?: unknown; name?: unknown; live?: unknown; preview?: unknown; visible?: unknown; blackout?: unknown; revision?: unknown; updated_at?: unknown };
   if (typeof r.id !== "string") return null;
   const live = r.live == null ? null : graphicSchema.safeParse(r.live);
   const preview = r.preview == null ? null : graphicSchema.safeParse(r.preview);
