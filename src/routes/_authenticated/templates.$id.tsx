@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowDown, ArrowLeft, ArrowUp, Image, Save, Square, Trash2, Type, Upload } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Image, Save, Square, Trash2, Type, Upload, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { STAGE_W, designSchema, type Design, type GraphicElement, type Layout } from "@/lib/graphics";
 import { templatesQuery } from "@/lib/templates";
@@ -29,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/templates/$id")({
 
 const FONTS = ["Inter Tight", "Cormorant Garamond", "IBM Plex Sans", "JetBrains Mono", "Georgia"];
 const KINDS = ["scripture", "welcome", "service", "preacher", "announcement", "thanks", "custom"];
+const MOTIONS = [{ value: "none", label: "None / Cut" }, { value: "fade", label: "Fade" }, { value: "slide", label: "Slide up" }, { value: "slide-down", label: "Slide down" }, { value: "slide-left", label: "Slide left" }, { value: "slide-right", label: "Slide right" }, { value: "zoom", label: "Zoom in" }];
+const EASINGS = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"] as const;
 
 function Editor() {
   const { id } = Route.useParams();
@@ -43,6 +45,8 @@ function Editor() {
   const [sel, setSel] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [sample, setSample] = useState<Record<string, string>>({ text: "For God so loved the world…", reference: "John 3:16", translation: "KJV", title: "Title", subtitle: "Subtitle" });
   const stageRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -52,6 +56,13 @@ function Editor() {
   useEffect(() => {
     if (tpl && !design) { setName(tpl.name); setKind(tpl.kind); setLayout(tpl.layout); setDesign(structuredClone(tpl.design)); }
   }, [tpl, design]);
+
+  useEffect(() => {
+    if (!playing || !design) return;
+    const duration = Math.max(design.transitionDuration ?? 500, ...design.elements.map((el) => (el.animationDuration ?? 450) + (el.animationDelay ?? 0)));
+    const timer = window.setTimeout(() => setPlaying(false), duration + 100);
+    return () => window.clearTimeout(timer);
+  }, [playing, replay, design]);
 
   if (q.isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (!tpl) return <p className="text-destructive">Template not found. <Link to="/templates" className="underline">Back</Link></p>;
@@ -133,7 +144,10 @@ function Editor() {
           <select id="tl" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={layout} onChange={(e) => meta(() => setLayout(e.target.value as Layout))}><option value="fullscreen">Full screen</option><option value="lowerthird">Lower third</option></select></div>
         <div className="space-y-1"><Label htmlFor="bg">Background (CSS)</Label><Input id="bg" value={design.background} onChange={(e) => update({ ...design, background: e.target.value })} /></div>
         <div className="space-y-1"><Label htmlFor="tr">Transition</Label>
-          <select id="tr" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={design.transition} onChange={(e) => update({ ...design, transition: e.target.value as Design["transition"] })}><option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide up</option></select></div>
+          <select id="tr" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={design.transition} disabled={!canEdit} onChange={(e) => update({ ...design, transition: e.target.value as Design["transition"] })}>{MOTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></div>
+        <div className="space-y-1"><Label htmlFor="tr-duration">Transition duration (ms)</Label><Input id="tr-duration" type="number" min={0} max={10000} step={50} value={design.transitionDuration ?? (design.transition === "slide" ? 500 : 450)} disabled={!canEdit || design.transition === "none"} onChange={(e) => update({ ...design, transitionDuration: Number(e.target.value) })} /></div>
+        <div className="space-y-1"><Label htmlFor="tr-easing">Transition easing</Label><select id="tr-easing" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={design.transitionEasing ?? "ease-out"} disabled={!canEdit || design.transition === "none"} onChange={(e) => update({ ...design, transitionEasing: e.target.value as Design["transitionEasing"] })}>{EASINGS.map((e) => <option key={e} value={e}>{e.replaceAll("-", " ")}</option>)}</select></div>
+        <Button className="w-full" variant="secondary" onClick={() => { setPlaying(true); setReplay((n) => n + 1); }}><Play /> Replay animation</Button>
         <div className="flex gap-1">
           <Button size="sm" variant="secondary" onClick={() => addEl("text")} aria-label="Add text"><Type /></Button>
           <Button size="sm" variant="secondary" onClick={() => addEl("rect")} aria-label="Add shape"><Square /></Button>
@@ -152,8 +166,8 @@ function Editor() {
 
       <div>
         <div ref={stageRef} className="monitor-checker relative overflow-hidden rounded-lg border border-border" onPointerDown={() => setSel(null)}>
-          <GraphicStage design={{ ...design, transition: "none" }} data={sample}>
-            {design.elements.map((el) => (
+          <GraphicStage design={design} data={sample} animate={playing} animKey={`replay-${replay}`}>
+            {!playing && design.elements.map((el) => (
               <div key={el.id} onPointerDown={(e) => startDrag(e, el, "move")}
                 className={`absolute cursor-move ${sel === el.id ? "outline outline-4 outline-primary" : "hover:outline hover:outline-2 hover:outline-primary/50"}`}
                 style={{ left: el.x, top: el.y, width: el.w, height: el.h, zIndex: 1000 + el.z }}>
@@ -179,6 +193,12 @@ function Editor() {
               ))}
             </div>
             <div><Label htmlFor="op">Opacity {Math.round(selected.opacity * 100)}%</Label><input id="op" type="range" min={0} max={1} step={0.05} className="w-full" value={selected.opacity} onChange={(e) => patchEl(selected.id, { opacity: Number(e.target.value) })} /></div>
+            <div className="space-y-1"><Label htmlFor="el-animation">Element animation</Label><select id="el-animation" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={selected.animation ?? "none"} disabled={!canEdit} onChange={(e) => patchEl(selected.id, { animation: e.target.value as GraphicElement["animation"] })}>{MOTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></div>
+            <div className="grid grid-cols-2 gap-2">
+              <div><Label htmlFor="el-duration">Duration (ms)</Label><Input id="el-duration" type="number" min={0} max={10000} step={50} value={selected.animationDuration ?? 450} disabled={!canEdit} onChange={(e) => patchEl(selected.id, { animationDuration: Number(e.target.value) })} /></div>
+              <div><Label htmlFor="el-delay">Delay (ms)</Label><Input id="el-delay" type="number" min={0} max={10000} step={50} value={selected.animationDelay ?? 0} disabled={!canEdit} onChange={(e) => patchEl(selected.id, { animationDelay: Number(e.target.value) })} /></div>
+            </div>
+            <div><Label htmlFor="el-easing">Animation easing</Label><select id="el-easing" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={selected.animationEasing ?? "ease-out"} disabled={!canEdit} onChange={(e) => patchEl(selected.id, { animationEasing: e.target.value as GraphicElement["animationEasing"] })}>{EASINGS.map((e) => <option key={e} value={e}>{e.replaceAll("-", " ")}</option>)}</select></div>
             {selected.type === "text" && (
               <>
                 <div><Label htmlFor="tx">Text (use {"{{text}}"}, {"{{reference}}"}, {"{{title}}"}…)</Label><Textarea id="tx" rows={3} value={selected.text ?? ""} onChange={(e) => patchEl(selected.id, { text: e.target.value })} /></div>
