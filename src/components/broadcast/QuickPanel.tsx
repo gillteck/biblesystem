@@ -20,10 +20,12 @@ export function QuickPanel({
   templates,
   onPreview,
   canEdit,
+  kind,
 }: {
   templates: TemplateRow[];
   onPreview: (t: TemplateRow, data: Record<string, string>, label: string) => void;
   canEdit: boolean;
+  kind?: "preacher" | "service";
 }) {
   const [values, setValues] = useState<Record<string, QuickVal>>(
     Object.fromEntries(quick.map((q) => [q.kind, { title: q.title, subtitle: q.subtitle }])),
@@ -31,7 +33,7 @@ export function QuickPanel({
 
   return (
     <div className="space-y-3">
-      {quick.map((q) => {
+      {quick.filter((q) => !kind || q.kind === kind).map((q) => {
         const options = templates.filter((t) => t.kind === q.kind || (q.kind === "announcement" && t.kind === "custom"));
         const v: QuickVal = values[q.kind] ?? { title: q.title, subtitle: q.subtitle };
         const tpl = options.find((t) => t.id === v.templateId) ?? options[0];

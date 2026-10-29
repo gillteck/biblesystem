@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Search, Star, Sparkles, Eye } from "lucide-react";
+import { Search, Bookmark, Sparkles, Eye, List } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { suggestScripture } from "@/lib/broadcast.functions";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,10 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
           qb = qb.ilike("book", `${m[1]}%`).eq("chapter", Number(m[2]));
           if (m[3]) qb = qb.eq("verse", Number(m[3]));
         } else qb = qb.ilike("text", `%${search}%`);
-      } else qb = qb.eq("book", book).eq("chapter", chapter!);
+      } else {
+        if (chapter == null) return [];
+        qb = qb.eq("book", book).eq("chapter", chapter);
+      }
       const { data, error } = await qb.order("book_order").order("chapter").order("verse").limit(100);
       if (error) throw new Error(error.message);
       return data as Verse[];
@@ -133,10 +136,10 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
       {chapters.length > 0 && (
         <div className="flex flex-wrap gap-1" role="group" aria-label="Chapters">
           {chapters.map((c) => (
-            <button key={c} type="button" onClick={() => { setChapter(c); setSearch(""); }}
-              className={`h-8 min-w-8 rounded px-2 font-mono text-xs ${chapter === c && !search ? "bg-primary text-primary-foreground" : "bg-secondary hover:bg-accent"}`}>
+            <Button key={c} type="button" variant={chapter === c && !search ? "default" : "secondary"} size="sm" onClick={() => { setChapter(c); setSearch(""); }}
+              className="h-8 min-w-8 px-2 font-mono text-xs">
               {c}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -145,27 +148,34 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
         <Button type="submit" variant="secondary" aria-label="Search"><Search /></Button>
       </form>
 
-      <ul className="max-h-[340px] space-y-1 overflow-auto pr-1" aria-label="Verses">
+      <div className="overflow-hidden rounded-md border border-border bg-card">
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs font-semibold uppercase">
+          <List className="h-4 w-4 shrink-0 text-primary" />
+          <span>{search ? `Results for ${search}` : book && chapter != null ? `${book} ${chapter}` : "Scripture"} — {verses.data?.length ?? 0} verses</span>
+        </div>
+      <ul className="max-h-[440px] divide-y divide-border overflow-auto" aria-label="Verses">
         {verses.isLoading && <li className="text-sm text-muted-foreground">Loading verses…</li>}
         {verses.error && <li className="text-sm text-destructive">{(verses.error as Error).message}</li>}
         {verses.data?.length === 0 && <li className="text-sm text-muted-foreground">No verses found.</li>}
         {verses.data?.map((v) => (
-          <li key={`${v.book_order}-${v.chapter}-${v.verse}`} className="group rounded-md border border-transparent p-2 hover:border-border hover:bg-secondary">
-            <div className="flex items-start gap-2">
-              <span className="mt-0.5 font-mono text-xs text-primary">{verseRef(v)}</span>
-              <p className="flex-1 text-sm leading-snug">{v.text}</p>
+          <li key={`${v.book_order}-${v.chapter}-${v.verse}`} className="grid grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 p-3 hover:bg-secondary/50 sm:grid-cols-[34px_minmax(0,1fr)_auto]">
+            <span className="mt-0.5 rounded bg-secondary px-1 py-1 text-center font-mono text-[10px] text-primary">v{v.verse}</span>
+            <div className="min-w-0">
+              <p className="break-words text-sm leading-relaxed">{v.text}</p>
+              <p className="mt-1 font-mono text-[10px] text-muted-foreground">{verseRef(v)} ({v.translation})</p>
             </div>
-            <div className="mt-1 flex gap-1">
+            <div className="col-start-2 flex gap-1 sm:col-start-auto">
+              <Button size="icon" className="h-8 w-8" variant="outline" title={`Save ${verseRef(v)} to preacher queue`} aria-label={`Save ${verseRef(v)} to preacher queue`} disabled={!canEdit} onClick={() => save(v)}>
+                <Bookmark />
+              </Button>
               <Button size="sm" variant="preview" disabled={!canEdit} onClick={() => onPreview({ reference: verseRef(v), text: v.text, translation: v.translation })}>
                 <Eye /> Preview
-              </Button>
-              <Button size="sm" variant="ghost" disabled={!canEdit} onClick={() => save(v)}>
-                <Star /> Queue
               </Button>
             </div>
           </li>
         ))}
       </ul>
+      </div>
 
       <div className="rounded-md border border-border p-3">
         <form onSubmit={runSuggest} className="flex gap-2">
@@ -178,9 +188,9 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
             <ul className="mt-1 space-y-1">
               {suggestions.map((s) => (
                 <li key={s.reference}>
-                  <button type="button" className="text-left text-sm hover:text-primary" onClick={() => { setQ(s.reference); setSearch(s.reference); }}>
+                  <Button type="button" variant="ghost" className="h-auto w-full justify-start whitespace-normal text-left text-sm" onClick={() => { setQ(s.reference); setSearch(s.reference); }}>
                     <span className="font-mono text-primary">{s.reference}</span> — <span className="text-muted-foreground">{s.reason}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

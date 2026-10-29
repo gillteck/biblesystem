@@ -43,10 +43,10 @@ export function QueuePanel({ onPreview, canEdit }: { onPreview: (v: { reference:
   if (!list.data?.length) return <p className="text-sm text-muted-foreground">The preacher queue is empty. Star verses from Scripture to add them.</p>;
 
   return (
-    <ol className="space-y-2" aria-label="Preacher queue">
+    <ol className="divide-y divide-border" aria-label="Preacher queue">
       {list.data.map((v, i) => (
-        <li key={v.id} className="rounded-md border border-border bg-secondary/50 p-2">
-          <div className="flex items-center gap-2">
+        <li key={v.id} className="py-3 first:pt-0 last:pb-0">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-muted-foreground">{i + 1}</span>
             <span className="font-mono text-sm text-primary">{v.reference}</span>
             <span className="text-xs text-muted-foreground">{v.translation}</span>
@@ -55,7 +55,7 @@ export function QueuePanel({ onPreview, canEdit }: { onPreview: (v: { reference:
               <Button size="icon" variant="ghost" disabled={!canEdit} aria-label={`Remove ${v.reference}`} onClick={() => remove(v.id)}><Trash2 /></Button>
             </div>
           </div>
-          <p className="mt-1 line-clamp-2 text-sm">{v.text}</p>
+          <p className="mt-2 break-words text-sm leading-relaxed">{v.text}</p>
           <Input
             className="mt-2 h-8 text-xs"
             aria-label={`Note for ${v.reference}`}
