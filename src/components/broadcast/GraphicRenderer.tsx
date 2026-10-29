@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STAGE_H, STAGE_W, bindText, type Design } from "@/lib/graphics";
 
 /** Renders a design on a 1920×1080 stage, scaled to fit its parent. Used by editor, monitors and output. */
@@ -83,7 +83,7 @@ export function GraphicStage({
                     alignItems: "center",
                     justifyContent:
                       el.align === "center" ? "center" : el.align === "right" ? "flex-end" : "flex-start",
-                  }}
+                  } as CSSProperties}
                 >
                   {el.type === "text" && <span style={{ width: "100%" }}>{bindText(el.text ?? "", data)}</span>}
                   {el.type === "image" && el.src && (

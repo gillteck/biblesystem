@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAction, bindText, parseSessionRow, resolveOutput, type Graphic } from "@/lib/graphics";
+import { applyAction, bindText, designSchema, parseSessionRow, resolveOutput, type Graphic } from "@/lib/graphics";
 import { parseBibleFile } from "@/lib/bible-import";
 
 const g = (label: string, layout: Graphic["layout"] = "fullscreen"): Graphic => ({
@@ -7,6 +7,25 @@ const g = (label: string, layout: Graphic["layout"] = "fullscreen"): Graphic => 
   design: { background: "transparent", transition: "fade", elements: [] },
 });
 const base = { live: null, preview: null, visible: true, blackout: false };
+
+describe("editable broadcast motion", () => {
+  it("keeps old template designs valid without motion timing fields", () => {
+    expect(designSchema.parse(g("A").design).transition).toBe("fade");
+  });
+  it("preserves custom transitions and element animations through send-live and output parsing", () => {
+    const graphic = g("John 3:16");
+    graphic.design = designSchema.parse({ background: "transparent", transition: "zoom", transitionDuration: 800, transitionEasing: "ease-in-out", elements: [{ id: "verse", type: "text", x: 100, y: 100, w: 1000, h: 300, animation: "slide-left", animationDuration: 600, animationDelay: 200, animationEasing: "linear" }] });
+    const next = applyAction(base, { type: "send_live", graphic });
+    const row = parseSessionRow({ ...next, id: "main", revision: 1 });
+    const output = resolveOutput(row, "full");
+    expect(output?.kind).toBe("graphic");
+    if (output?.kind !== "graphic") throw new Error("Missing output");
+    expect(output.graphic.design.transition).toBe("zoom");
+    expect(output.graphic.design.transitionDuration).toBe(800);
+    expect(output.graphic.design.elements[0]?.animation).toBe("slide-left");
+    expect(output.graphic.design.elements[0]?.animationDelay).toBe(200);
+  });
+});
 
 describe("broadcast controls", () => {
   it("editing preview never changes live", () => {
