@@ -134,29 +134,6 @@ function Control() {
         <Monitor kind="preview" graphic={state?.preview ?? null} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
         <Monitor kind="live" graphic={state?.live ?? null} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
 
-        <aside className="row-span-2 rounded-lg border border-border bg-card p-3 lg:col-span-2 xl:col-span-1">
-          <Tabs defaultValue="scripture">
-            <TabsList className="w-full">
-              <TabsTrigger value="scripture" className="flex-1">Scripture</TabsTrigger>
-              <TabsTrigger value="queue" className="flex-1">Queue</TabsTrigger>
-              <TabsTrigger value="quick" className="flex-1">Graphics</TabsTrigger>
-            </TabsList>
-            <TabsContent value="scripture" className="mt-3 space-y-3">
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                Style
-                <select className="h-8 flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground" value={activeScripture?.id ?? ""} onChange={(e) => setScriptureTpl(e.target.value)}>
-                  {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-              </label>
-              <ScripturePanel onPreview={previewVerse} canEdit={canEdit} />
-            </TabsContent>
-            <TabsContent value="queue" className="mt-3"><QueuePanel onPreview={previewVerse} canEdit={canEdit} /></TabsContent>
-            <TabsContent value="quick" className="mt-3">
-              {templates.isLoading ? <p className="text-sm text-muted-foreground">Loading templates…</p> : <QuickPanel templates={templates.data ?? []} onPreview={previewTemplate} canEdit={canEdit} />}
-            </TabsContent>
-          </Tabs>
-        </aside>
-
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 lg:col-span-2">
           <Button variant="take" size="lg" disabled={!canEdit || !state?.preview || !!busy} onClick={take} className="min-w-56">
             <Send /> Send preview to live <Kbd>Enter</Kbd>
@@ -172,6 +149,38 @@ function Control() {
           </Button>
         </div>
       </div>
+
+      <section className="border-t border-border pt-4">
+        <Tabs defaultValue="scripture">
+          <TabsList className="h-auto w-full justify-start sm:w-auto">
+            <TabsTrigger value="scripture" className="min-w-0 flex-1 px-3 sm:flex-none">Scripture</TabsTrigger>
+            <TabsTrigger value="preacher" className="min-w-0 flex-1 whitespace-normal px-3 sm:flex-none">Preacher name</TabsTrigger>
+            <TabsTrigger value="service" className="min-w-0 flex-1 whitespace-normal px-3 sm:flex-none">Service info</TabsTrigger>
+          </TabsList>
+          <TabsContent value="scripture" className="mt-4">
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)]">
+              <div className="min-w-0 space-y-3">
+                <label className="flex max-w-sm items-center gap-2 text-xs text-muted-foreground">
+                  Style
+                  <select className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground" value={activeScripture?.id ?? ""} onChange={(e) => setScriptureTpl(e.target.value)}>
+                    {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </label>
+                <ScripturePanel onPreview={previewVerse} canEdit={canEdit} />
+              </div>
+              <aside className="min-w-0 border border-border bg-card">
+                <h2 className="border-b border-border bg-secondary px-3 py-2 text-xs font-semibold uppercase">Preacher’s saved verses</h2>
+                <div className="max-h-[560px] overflow-auto p-3"><QueuePanel onPreview={previewVerse} canEdit={canEdit} /></div>
+              </aside>
+            </div>
+          </TabsContent>
+          {(["preacher", "service"] as const).map((kind) => (
+            <TabsContent key={kind} value={kind} className="mt-4 max-w-xl">
+              {templates.isLoading ? <p className="text-sm text-muted-foreground">Loading templates…</p> : <QuickPanel kind={kind} templates={templates.data ?? []} onPreview={previewTemplate} canEdit={canEdit} />}
+            </TabsContent>
+          ))}
+        </Tabs>
+      </section>
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>
