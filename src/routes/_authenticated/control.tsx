@@ -78,13 +78,17 @@ function Control() {
 
   const setPreview = (g: Graphic) => act({ type: "set_preview", graphic: g }, "Preview");
   const previewTemplate = (t: TemplateRow, data: Record<string, string>, label: string) => setPreview(makeGraphic(t, data, label));
+  // Saved-verse rows carry extra DB fields (note, position, created_by, created_at);
+  // the action schema only accepts string values, so pass just the verse fields.
+  const cleanVerse = (v: { reference: string; text: string; translation: string }) => ({ reference: v.reference, text: v.text, translation: v.translation });
   const previewVerse = (v: { reference: string; text: string; translation: string }) => {
     if (!activeScripture) { toast.error("No scripture template available"); return; }
-    previewTemplate(activeScripture, v, v.reference);
+    previewTemplate(activeScripture, cleanVerse(v), v.reference);
   };
   const sendVerseLive = (v: { reference: string; text: string; translation: string }) => {
     if (!activeScripture) { toast.error("No scripture template available"); return; }
-    act({ type: "send_live", graphic: makeGraphic(activeScripture, v, v.reference) }, `${v.reference} is live`);
+    const verse = cleanVerse(v);
+    act({ type: "send_live", graphic: makeGraphic(activeScripture, verse, verse.reference) }, `${verse.reference} is live`);
   };
 
   const take = () => (state?.preview ? act({ type: "take" }, "Sent to live") : toast.error("Preview is empty"));
@@ -170,11 +174,11 @@ function Control() {
                     {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.kind !== "scripture" ? ` (${t.kind})` : ""}</option>)}
                   </select>
                 </label>
-                <ScripturePanel onPreview={previewVerse} canEdit={canEdit} />
+                <ScripturePanel onPreview={previewVerse} onSendLive={sendVerseLive} canEdit={canEdit} />
               </div>
               <aside className="min-w-0 border border-border bg-card">
                 <h2 className="border-b border-border bg-secondary px-4 py-3 text-xs font-semibold uppercase">Preacher’s saved verses</h2>
-                <div className="max-h-[560px] overflow-auto p-4"><QueuePanel onPreview={previewVerse} canEdit={canEdit} /></div>
+                <div className="max-h-[560px] overflow-auto p-4"><QueuePanel onPreview={previewVerse} onSendLive={sendVerseLive} canEdit={canEdit} /></div>
               </aside>
             </div>
           </TabsContent>
