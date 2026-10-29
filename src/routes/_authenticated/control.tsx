@@ -78,15 +78,16 @@ function Control() {
 
   const setPreview = (g: Graphic) => act({ type: "set_preview", graphic: g }, "Preview");
   const previewTemplate = (t: TemplateRow, data: Record<string, string>, label: string) => setPreview(makeGraphic(t, data, label));
+  // Saved-verse rows carry extra DB fields (note, position, created_by, created_at);
+  // the action schema only accepts string values, so pass just the verse fields.
+  const cleanVerse = (v: { reference: string; text: string; translation: string }) => ({ reference: v.reference, text: v.text, translation: v.translation });
   const previewVerse = (v: { reference: string; text: string; translation: string }) => {
     if (!activeScripture) { toast.error("No scripture template available"); return; }
-    previewTemplate(activeScripture, v, v.reference);
+    previewTemplate(activeScripture, cleanVerse(v), v.reference);
   };
   const sendVerseLive = (v: { reference: string; text: string; translation: string }) => {
     if (!activeScripture) { toast.error("No scripture template available"); return; }
-    // Saved-verse rows carry extra DB fields (note, position, created_by, created_at);
-    // the action schema only accepts string values, so pass just the verse fields.
-    const verse = { reference: v.reference, text: v.text, translation: v.translation };
+    const verse = cleanVerse(v);
     act({ type: "send_live", graphic: makeGraphic(activeScripture, verse, verse.reference) }, `${verse.reference} is live`);
   };
 
