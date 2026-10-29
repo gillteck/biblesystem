@@ -3,6 +3,7 @@ import { Maximize2, Grid3x3 } from "lucide-react";
 import { GraphicStage } from "./GraphicRenderer";
 import type { Graphic } from "@/lib/graphics";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export function Monitor({
   kind,
@@ -23,7 +24,7 @@ export function Monitor({
   return (
     <section
       aria-label={isLive ? "Live program monitor" : "Preview monitor"}
-      className={cn("rounded-lg border-2 bg-card", isLive ? "border-live" : "border-preview")}
+      className={cn("min-w-0 overflow-hidden rounded-lg border-2 bg-card", isLive ? "border-live" : "border-preview")}
     >
       <div className="flex items-center gap-2 px-3 py-2">
         <span
@@ -34,30 +35,36 @@ export function Monitor({
         >
           {isLive ? "Program" : "Preview"}
         </span>
-        <span className="truncate text-sm text-muted-foreground">{graphic ? graphic.label : "Empty"}</span>
-        <div className="ml-auto flex items-center gap-1">
+        <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{graphic ? graphic.label : "Empty"}</span>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {status}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             aria-pressed={guides}
             aria-label="Toggle title-safe guides"
-            className="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground aria-pressed:text-warning"
+            title="Toggle title-safe guides"
+            className="h-8 w-8 text-muted-foreground aria-pressed:text-warning"
             onClick={() => setGuides((g) => !g)}
           >
             <Grid3x3 className="h-4 w-4" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             aria-label="Fullscreen monitor"
-            className="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            title="Fullscreen monitor"
+            className="h-8 w-8 text-muted-foreground"
             onClick={() => ref.current?.requestFullscreen?.()}
           >
             <Maximize2 className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </div>
-      <div ref={ref} className={cn("monitor-checker relative flex items-center justify-center", guides && "safe-guides")}>
-        <div className="w-full">
+      <div ref={ref} className={cn("monitor-checker relative flex items-center justify-center [&:fullscreen>div:first-child]:max-w-none", guides && "safe-guides")}>
+        <div className="w-full max-w-[400px] 2xl:max-w-[480px]">
           <GraphicStage
             design={blackout || hidden ? null : (graphic?.design ?? null)}
             data={graphic?.data ?? {}}

@@ -26,16 +26,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-card/95 px-4 backdrop-blur">
-        <Link to="/control" className="font-display text-xl font-semibold text-primary">
+      <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 backdrop-blur lg:gap-5 lg:px-6">
+        <Link to="/control" className="min-w-0 font-display text-xl font-semibold text-primary sm:shrink-0">
           Sanctuary Broadcast
         </Link>
-        <nav className="flex gap-1" aria-label="Main">
+        <nav className="flex shrink-0 gap-1" aria-label="Main">
           {nav.map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+              title={n.label}
+              className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground lg:px-3"
               activeProps={{ className: "bg-accent text-foreground" }}
             >
               <n.icon className="h-4 w-4" />
@@ -43,9 +44,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 text-sm">
+        <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
           {me.data && (
-            <span className="hidden text-muted-foreground sm:inline">
+            <span className="hidden text-muted-foreground xl:inline">
               {me.data.user.email} ·{" "}
               <span className="font-mono text-xs uppercase text-primary">
                 {me.data.isAdmin ? "admin" : me.data.isOperator ? "operator" : "viewer"}
@@ -62,7 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Your account is view-only. Ask an administrator to grant you the operator role.
         </div>
       )}
-      <main className="p-4">{children}</main>
+      <main className="p-4 lg:p-6">{children}</main>
     </div>
   );
 }

@@ -113,7 +113,7 @@ function Control() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-[1600px] space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <SessionPicker value={session} onChange={(id) => navigate({ to: "/control", search: { s: id } })} canEdit={canEdit} />
         <div
@@ -130,12 +130,12 @@ function Control() {
 
       {error && loaded && <div role="alert" className="rounded-md border border-destructive bg-destructive/10 p-3 text-sm">{error}</div>}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_1fr_380px] lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
         <Monitor kind="preview" graphic={state?.preview ?? null} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
         <Monitor kind="live" graphic={state?.live ?? null} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
 
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 lg:col-span-2">
-          <Button variant="take" size="lg" disabled={!canEdit || !state?.preview || !!busy} onClick={take} className="min-w-56">
+        <div className="flex flex-wrap items-center gap-3 border-y border-border py-3 md:col-span-2">
+          <Button variant="take" size="lg" disabled={!canEdit || !state?.preview || !!busy} onClick={take} className="min-w-0 px-4">
             <Send /> Send preview to live <Kbd>Enter</Kbd>
           </Button>
           <Button variant="secondary" disabled={!canEdit || !!busy} onClick={toggleVisible}>
@@ -144,33 +144,33 @@ function Control() {
           <Button variant="outline" disabled={!canEdit || !state?.live || !!busy} onClick={askClear}>
             <XCircle /> Clear live <Kbd>C</Kbd>
           </Button>
-          <Button variant={state?.blackout ? "emergencyActive" : "emergency"} size="lg" className="ml-auto" disabled={!canEdit || !!busy} onClick={askBlackout}>
+          <Button variant={state?.blackout ? "emergencyActive" : "emergency"} size="lg" className="ml-auto px-4" disabled={!canEdit || !!busy} onClick={askBlackout}>
             <OctagonX /> {state?.blackout ? "Release blackout" : "Emergency blackout"} <Kbd>B</Kbd>
           </Button>
         </div>
       </div>
 
-      <section className="border-t border-border pt-4">
+      <section>
         <Tabs defaultValue="scripture">
-          <TabsList className="h-auto w-full justify-start sm:w-auto">
-            <TabsTrigger value="scripture" className="min-w-0 flex-1 px-3 sm:flex-none">Scripture</TabsTrigger>
-            <TabsTrigger value="preacher" className="min-w-0 flex-1 whitespace-normal px-3 sm:flex-none">Preacher name</TabsTrigger>
-            <TabsTrigger value="service" className="min-w-0 flex-1 whitespace-normal px-3 sm:flex-none">Service info</TabsTrigger>
+          <TabsList className="h-11 w-full justify-start sm:w-auto">
+            <TabsTrigger value="scripture" className="h-9 min-w-0 flex-1 px-4 sm:min-w-32 sm:flex-none">Scripture</TabsTrigger>
+            <TabsTrigger value="preacher" className="h-9 min-w-0 flex-1 whitespace-normal px-4 sm:min-w-32 sm:flex-none">Preacher name</TabsTrigger>
+            <TabsTrigger value="service" className="h-9 min-w-0 flex-1 whitespace-normal px-4 sm:min-w-32 sm:flex-none">Service info</TabsTrigger>
           </TabsList>
           <TabsContent value="scripture" className="mt-4">
-            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)]">
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)] xl:gap-6">
               <div className="min-w-0 space-y-3">
-                <label className="flex max-w-sm items-center gap-2 text-xs text-muted-foreground">
+                <label className="flex max-w-md items-center gap-3 text-sm text-muted-foreground">
                   Style
-                  <select className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground" value={activeScripture?.id ?? ""} onChange={(e) => setScriptureTpl(e.target.value)}>
+                  <select className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={activeScripture?.id ?? ""} onChange={(e) => setScriptureTpl(e.target.value)}>
                     {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 </label>
                 <ScripturePanel onPreview={previewVerse} canEdit={canEdit} />
               </div>
               <aside className="min-w-0 border border-border bg-card">
-                <h2 className="border-b border-border bg-secondary px-3 py-2 text-xs font-semibold uppercase">Preacher’s saved verses</h2>
-                <div className="max-h-[560px] overflow-auto p-3"><QueuePanel onPreview={previewVerse} canEdit={canEdit} /></div>
+                <h2 className="border-b border-border bg-secondary px-4 py-3 text-xs font-semibold uppercase">Preacher’s saved verses</h2>
+                <div className="max-h-[560px] overflow-auto p-4"><QueuePanel onPreview={previewVerse} canEdit={canEdit} /></div>
               </aside>
             </div>
           </TabsContent>

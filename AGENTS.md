@@ -16,3 +16,4 @@
 - Roles live in `user_roles` (admin/operator/viewer); first sign-up becomes admin, later ones viewer. RLS uses `is_operator`/`has_role`.
 - Bible text comes only from imported `bible_verses`; AI topic finder returns references only.
 - The control desk keeps its monitor grid separate from the tab workspace; Scripture contains the verse browser and saved queue, and QuickPanel filters by kind for dedicated tabs — preserves monitor placement while giving verses readable space.
+- Monitor previews use a width-capped 16:9 stage inside equal grid columns, removing the cap in fullscreen — keeps desktop monitoring balanced without modifying broadcast output dimensions.
