@@ -9,8 +9,8 @@ export const Route = createFileRoute("/api/public/output/$session")({
       GET: async ({ params }) => {
         const id = sessionIdSchema.safeParse(params.session);
         if (!id.success) return Response.json({ error: "Invalid session id" }, { status: 400 });
-        const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
-        const sb = createClient(process.env.SUPABASE_URL!, key, {
+        const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
+        const sb = createClient(process.env['SUPABASE_URL']!, key, {
           auth: { persistSession: false, autoRefreshToken: false },
           global: {
             fetch: (input, init) => {

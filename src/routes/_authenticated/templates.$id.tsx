@@ -82,11 +82,11 @@ function Editor() {
 
   async function save() {
     const parsed = designSchema.safeParse(design);
-    if (!parsed.success) return toast.error(`Invalid design: ${parsed.error.issues[0]?.message}`);
+    if (!parsed.success) { toast.error(`Invalid design: ${parsed.error.issues[0]?.message}`); return; }
     setSaving(true);
     const { error } = await supabase.from("templates").update({ name, kind, layout, design: parsed.data as never, updated_at: new Date().toISOString() }).eq("id", id);
     setSaving(false);
-    if (error) return toast.error(`Not saved: ${error.message}`);
+    if (error) { toast.error(`Not saved: ${error.message}`); return; }
     setDirty(false); toast.success("Template saved");
     qc.invalidateQueries({ queryKey: ["templates"] });
   }

@@ -61,7 +61,7 @@ function Control() {
 
   const act = useCallback(
     async (action: BroadcastAction, label: string) => {
-      if (!canEdit) return toast.error("Your account is view-only");
+      if (!canEdit) { toast.error("Your account is view-only"); return; }
       setBusy(action.type);
       try {
         const next = await run({ data: { session, action } });
@@ -79,7 +79,7 @@ function Control() {
   const setPreview = (g: Graphic) => act({ type: "set_preview", graphic: g }, "Preview");
   const previewTemplate = (t: TemplateRow, data: Record<string, string>, label: string) => setPreview(makeGraphic(t, data, label));
   const previewVerse = (v: { reference: string; text: string; translation: string }) => {
-    if (!activeScripture) return toast.error("No scripture template available");
+    if (!activeScripture) { toast.error("No scripture template available"); return; }
     previewTemplate(activeScripture, v, v.reference);
   };
 
@@ -132,7 +132,7 @@ function Control() {
 
       <div className="grid gap-4 xl:grid-cols-[1fr_1fr_380px] lg:grid-cols-2">
         <Monitor kind="preview" graphic={state?.preview ?? null} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
-        <Monitor kind="live" graphic={state?.live ?? null} hidden={state ? !state.visible : false} blackout={state?.blackout} status={syncBadge} />
+        <Monitor kind="live" graphic={state?.live ?? null} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
 
         <aside className="row-span-2 rounded-lg border border-border bg-card p-3 lg:col-span-2 xl:col-span-1">
           <Tabs defaultValue="scripture">

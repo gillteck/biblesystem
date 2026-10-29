@@ -59,8 +59,8 @@ describe("state sync", () => {
 describe("bible import", () => {
   it("parses CSV with quoted text and assigns book order", () => {
     const rows = parseBibleFile("x.csv", 'book,chapter,verse,text\nGenesis,1,1,"In the beginning, God"\nExodus,1,1,Now these');
-    expect(rows[0].text).toBe("In the beginning, God");
-    expect(rows[1].book_order).toBe(2);
+    expect(rows[0]?.text).toBe("In the beginning, God");
+    expect(rows[1]?.book_order).toBe(2);
   });
   it("rejects rows without text", () => {
     expect(() => parseBibleFile("x.json", '[{"book":"John","chapter":3,"verse":16,"text":""}]')).toThrow(/Row 1/);

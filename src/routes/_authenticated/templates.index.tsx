@@ -32,7 +32,7 @@ function Templates() {
 
   async function insert(t: Pick<TemplateRow, "name" | "kind" | "layout" | "design">) {
     const { data, error } = await supabase.from("templates").insert({ ...t, design: t.design as never }).select("id").single();
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries({ queryKey: ["templates"] });
     navigate({ to: "/templates/$id", params: { id: data.id } });
   }
