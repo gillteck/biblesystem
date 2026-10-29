@@ -60,6 +60,7 @@ export const sessionIdSchema = z.string().regex(/^[a-z0-9-]{1,40}$/, "Session id
 export const broadcastActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_preview"), graphic: graphicSchema.nullable() }),
   z.object({ type: z.literal("take") }),
+  z.object({ type: z.literal("send_live"), graphic: graphicSchema }),
   z.object({ type: z.literal("clear") }),
   z.object({ type: z.literal("set_visible"), value: z.boolean() }),
   z.object({ type: z.literal("set_blackout"), value: z.boolean() }),
@@ -68,7 +69,7 @@ export type BroadcastAction = z.infer<typeof broadcastActionSchema>;
 
 type Mutable = Pick<BroadcastState, "live" | "preview" | "visible" | "blackout">;
 
-/** Pure state transition used by the server; preview never touches live except on "take". */
+/** Pure state transition used by the server; preview never touches live except on "take" or "send_live". */
 export function applyAction(state: Mutable, action: BroadcastAction): Mutable {
   switch (action.type) {
     case "set_preview":
@@ -76,6 +77,8 @@ export function applyAction(state: Mutable, action: BroadcastAction): Mutable {
     case "take":
       if (!state.preview) return state;
       return { ...state, live: structuredClone(state.preview), visible: true };
+    case "send_live":
+      return { ...state, preview: action.graphic, live: structuredClone(action.graphic), visible: true };
     case "clear":
       return { ...state, live: null };
     case "set_visible":

@@ -82,6 +82,10 @@ function Control() {
     if (!activeScripture) { toast.error("No scripture template available"); return; }
     previewTemplate(activeScripture, v, v.reference);
   };
+  const sendVerseLive = (v: { reference: string; text: string; translation: string }) => {
+    if (!activeScripture) { toast.error("No scripture template available"); return; }
+    act({ type: "send_live", graphic: makeGraphic(activeScripture, v, v.reference) }, `${v.reference} is live`);
+  };
 
   const take = () => (state?.preview ? act({ type: "take" }, "Sent to live") : toast.error("Preview is empty"));
   const askClear = () => setConfirm({ title: "Clear the live graphic?", body: "The output becomes transparent immediately.", action: { type: "clear" } });

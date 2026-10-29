@@ -20,7 +20,8 @@ export interface Verse {
 
 export const verseRef = (v: Verse) => `${v.book} ${v.chapter}:${v.verse}`;
 
-export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { reference: string; text: string; translation: string }) => void; canEdit: boolean }) {
+type V = { reference: string; text: string; translation: string };
+export function ScripturePanel({ onPreview, onSendLive, canEdit }: { onPreview: (v: V) => void; onSendLive?: (v: V) => void; canEdit: boolean }) {
   const qc = useQueryClient();
   const [translation, setTranslation] = useState<string>("");
   const [book, setBook] = useState<string>("");
@@ -158,7 +159,7 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
         {verses.error && <li className="text-sm text-destructive">{(verses.error as Error).message}</li>}
         {verses.data?.length === 0 && <li className="text-sm text-muted-foreground">No verses found.</li>}
         {verses.data?.map((v) => (
-          <li key={`${v.book_order}-${v.chapter}-${v.verse}`} className="grid grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 hover:bg-secondary/50 xl:grid-cols-[34px_minmax(0,1fr)_auto]">
+          <li key={`${v.book_order}-${v.chapter}-${v.verse}`} title="Click to preview, double-click to send live" onClick={(e) => { if (canEdit && e.detail === 1 && !(e.target as HTMLElement).closest("button")) onPreview({ reference: verseRef(v), text: v.text, translation: v.translation }); }} onDoubleClick={(e) => { if (canEdit && !(e.target as HTMLElement).closest("button")) onSendLive?.({ reference: verseRef(v), text: v.text, translation: v.translation }); }} className="grid cursor-pointer select-none grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 hover:bg-secondary/50 xl:grid-cols-[34px_minmax(0,1fr)_auto]">
             <span className="mt-0.5 rounded bg-secondary px-1 py-1 text-center font-mono text-[10px] text-primary">v{v.verse}</span>
             <div className="min-w-0">
               <p className="break-words text-sm leading-relaxed">{v.text}</p>
@@ -171,6 +172,7 @@ export function ScripturePanel({ onPreview, canEdit }: { onPreview: (v: { refere
               <Button size="sm" variant="preview" disabled={!canEdit} onClick={() => onPreview({ reference: verseRef(v), text: v.text, translation: v.translation })}>
                 <Eye /> Preview
               </Button>
+              <Button size="sm" variant="take" disabled={!canEdit} onClick={() => onSendLive?.({ reference: verseRef(v), text: v.text, translation: v.translation })}>Live</Button>
             </div>
           </li>
         ))}

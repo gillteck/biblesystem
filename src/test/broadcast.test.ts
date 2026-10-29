@@ -66,3 +66,14 @@ describe("bible import", () => {
     expect(() => parseBibleFile("x.json", '[{"book":"John","chapter":3,"verse":16,"text":""}]')).toThrow(/Row 1/);
   });
 });
+
+import { applyAction as _aa } from "@/lib/graphics";
+describe("send_live (double-click)", () => {
+  it("puts the graphic on preview and live and makes it visible", () => {
+    const g = { templateId: "t", label: "John 3:16", design: { layout: "fullscreen", elements: [] }, data: {} } as never;
+    const next = _aa({ live: null, preview: null, visible: false, blackout: false }, { type: "send_live", graphic: g });
+    expect(next.live).toEqual(g);
+    expect(next.preview).toEqual(g);
+    expect(next.visible).toBe(true);
+  });
+});
