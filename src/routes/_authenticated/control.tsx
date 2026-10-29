@@ -170,11 +170,11 @@ function Control() {
                     {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.kind !== "scripture" ? ` (${t.kind})` : ""}</option>)}
                   </select>
                 </label>
-                <ScripturePanel onPreview={previewVerse} canEdit={canEdit} />
+                <ScripturePanel onPreview={previewVerse} onSendLive={sendVerseLive} canEdit={canEdit} />
               </div>
               <aside className="min-w-0 border border-border bg-card">
                 <h2 className="border-b border-border bg-secondary px-4 py-3 text-xs font-semibold uppercase">Preacher’s saved verses</h2>
-                <div className="max-h-[560px] overflow-auto p-4"><QueuePanel onPreview={previewVerse} canEdit={canEdit} /></div>
+                <div className="max-h-[560px] overflow-auto p-4"><QueuePanel onPreview={previewVerse} onSendLive={sendVerseLive} canEdit={canEdit} /></div>
               </aside>
             </div>
           </TabsContent>
