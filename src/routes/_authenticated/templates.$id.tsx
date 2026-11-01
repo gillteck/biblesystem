@@ -6,6 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Image, Save, Square, Trash2, Type, Uploa
 import { supabase } from "@/integrations/supabase/client";
 import { STAGE_W, designSchema, type Design, type GraphicElement, type Layout } from "@/lib/graphics";
 import { templatesQuery } from "@/lib/templates";
+import { fromPercentage, toPercentage } from "@/lib/element-percentages";
 import { GraphicStage } from "@/components/broadcast/GraphicRenderer";
 import { useMe } from "@/hooks/use-role";
 import { Button } from "@/components/ui/button";
@@ -187,9 +188,9 @@ function Editor() {
       <aside className="space-y-3 rounded-lg border border-border bg-card p-3">
         {!selected ? <p className="text-sm text-muted-foreground">Select an element to edit it. Drag to move; drag the corner to resize.</p> : (
           <>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               {(["x", "y", "w", "h"] as const).map((k) => (
-                <div key={k}><Label htmlFor={`p-${k}`} className="uppercase">{k}</Label><Input id={`p-${k}`} type="number" value={selected[k]} onChange={(e) => patchEl(selected.id, { [k]: Number(e.target.value) })} /></div>
+                <div key={k}><Label htmlFor={`p-${k}`}>{({ x: "Left", y: "Top", w: "Width", h: "Height" })[k]} (%)</Label><Input id={`p-${k}`} type="number" step={0.1} min={k === "w" || k === "h" ? 0.1 : undefined} disabled={!canEdit} value={toPercentage(k, selected[k])} onChange={(e) => { if (e.target.value !== "" && Number.isFinite(e.target.valueAsNumber)) patchEl(selected.id, { [k]: fromPercentage(k, e.target.valueAsNumber) }); }} /></div>
               ))}
             </div>
             <div><Label htmlFor="op">Opacity {Math.round(selected.opacity * 100)}%</Label><input id="op" type="range" min={0} max={1} step={0.05} className="w-full" value={selected.opacity} onChange={(e) => patchEl(selected.id, { opacity: Number(e.target.value) })} /></div>
