@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction, bindText, designSchema, parseSessionRow, resolveOutput, type Graphic } from "@/lib/graphics";
 import { parseBibleFile } from "@/lib/bible-import";
+import { makeGraphic } from "@/lib/templates";
 
 const g = (label: string, layout: Graphic["layout"] = "fullscreen"): Graphic => ({
   templateId: "t", templateName: "T", layout, label, data: { text: label },
@@ -49,6 +50,18 @@ describe("broadcast controls", () => {
 });
 
 describe("output rendering", () => {
+  it("switches verses immediately while preserving the selected overlay and photo", () => {
+    const design = designSchema.parse({ background: "transparent", transition: "fade", elements: [{ id: "photo", type: "image", x: 0, y: 0, w: 1920, h: 1080, src: "https://example.org/photo.png" }, { id: "verse", type: "text", x: 480, y: 270, w: 960, h: 540, text: "{{title}}: {{text}}" }] });
+    const template = { id: "selected", name: "Selected overlay", kind: "custom", layout: "lowerthird" as const, design, updated_at: "" };
+    const first = makeGraphic(template, { reference: "John 3:16", text: "First verse", translation: "KJV" }, "John 3:16");
+    const second = makeGraphic(template, { reference: "Genesis 1:3", text: "Let there be light", translation: "KJV" }, "Genesis 1:3");
+    const next = applyAction(applyAction(base, { type: "send_live", graphic: first }), { type: "send_live", graphic: second });
+    const output = resolveOutput(parseSessionRow({ ...next, id: "test", revision: 2 }), "all");
+    if (output?.kind !== "graphic") throw new Error("Missing selected overlay");
+    expect(output.graphic.templateId).toBe("selected");
+    expect(output.graphic.design).toEqual(design);
+    expect(bindText("{{title}}: {{text}}", output.graphic.data)).toBe("Genesis 1:3: Let there be light");
+  });
   it("is transparent when hidden", () => {
     expect(resolveOutput({ ...base, live: g("A"), visible: false }, "all")).toBeNull();
   });
