@@ -1,6 +1,6 @@
 # Desk update
-- [ ] Change element position and dimensions to percentage controls and test conversions.
-- [ ] Verify double-click verse switching with the selected designed overlay and public output links.
+- [x] Change element position and dimensions to percentage controls and test conversions.
+- [x] Verify double-click verse switching with the selected designed overlay, uploaded photo, and published output links; isolated test data removed.
 - [x] Verify output links and live updates without leaving test content on air (all modes and public fallback passed; hosted preview requires access, publishing remains a user action).
 - [x] Add editable template transitions, element animations, timing, and replay.
 - [x] Balance monitor sizes, toolbar spacing, and verse workspace across screen widths.
