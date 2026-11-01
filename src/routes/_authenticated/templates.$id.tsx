@@ -8,6 +8,7 @@ import { STAGE_W, designSchema, type Design, type GraphicElement, type Layout } 
 import { templatesQuery } from "@/lib/templates";
 import { fromPercentage, toPercentage } from "@/lib/element-percentages";
 import { GraphicStage } from "@/components/broadcast/GraphicRenderer";
+import { AnimationPresets } from "@/components/broadcast/AnimationPresets";
 import { useMe } from "@/hooks/use-role";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -144,6 +145,7 @@ function Editor() {
         <div className="space-y-1"><Label htmlFor="tl">Output layer</Label>
           <select id="tl" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={layout} onChange={(e) => meta(() => setLayout(e.target.value as Layout))}><option value="fullscreen">Full screen</option><option value="lowerthird">Lower third</option></select></div>
         <div className="space-y-1"><Label htmlFor="bg">Background (CSS)</Label><Input id="bg" value={design.background} onChange={(e) => update({ ...design, background: e.target.value })} /></div>
+        <AnimationPresets design={design} layout={layout} canEdit={canEdit} onApply={(next) => { update(next); setPlaying(true); setReplay((n) => n + 1); }} />
         <div className="space-y-1"><Label htmlFor="tr">Transition</Label>
           <select id="tr" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={design.transition} disabled={!canEdit} onChange={(e) => update({ ...design, transition: e.target.value as Design["transition"] })}>{MOTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></div>
         <div className="space-y-1"><Label htmlFor="tr-duration">Transition duration (ms)</Label><Input id="tr-duration" type="number" min={0} max={10000} step={50} value={design.transitionDuration ?? (design.transition === "slide" ? 500 : 450)} disabled={!canEdit || design.transition === "none"} onChange={(e) => update({ ...design, transitionDuration: Number(e.target.value) })} /></div>
