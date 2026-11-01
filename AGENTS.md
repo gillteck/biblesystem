@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Animation presets are pure, client-safe motion-only transformations of design JSON; applying a preset never changes content, geometry, layout or assets, and uses the shared renderer for replay and broadcast.
 - Output setup generates browser-source links from the configured published broadcast origin, not the editor preview host, so copied links work outside Lovable.
 - Template geometry controls convert canvas pixels to percentages at the editor boundary; stored designs retain 1920×1080 coordinates to preserve existing overlays and renderer parity.
 - The control desk serializes broadcast actions in click order so preview requests cannot race double-click live activation or revert a later verse.
