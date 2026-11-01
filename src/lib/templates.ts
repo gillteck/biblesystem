@@ -24,5 +24,6 @@ export const templatesQuery = queryOptions({
 });
 
 export function makeGraphic(t: TemplateRow, data: Record<string, string>, label: string): Graphic {
-  return { templateId: t.id, templateName: t.name, layout: t.layout, design: t.design, data, label };
+  const boundData = data["reference"] ? { title: data["reference"], subtitle: data["translation"] ?? "", ...data } : data;
+  return { templateId: t.id, templateName: t.name, layout: t.layout, design: t.design, data: boundData, label };
 }

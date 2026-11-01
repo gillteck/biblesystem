@@ -10,6 +10,9 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Output setup generates browser-source links from the configured published broadcast origin, not the editor preview host, so copied links work outside Lovable.
+- Template geometry controls convert canvas pixels to percentages at the editor boundary; stored designs retain 1920×1080 coordinates to preserve existing overlays and renderer parity.
+- The control desk serializes broadcast actions in click order so preview requests cannot race double-click live activation or revert a later verse.
 - Template-level entrance transitions and per-element entrance animations are optional design JSON settings rendered by GraphicStage; editor replay uses the same renderer with animations disabled during editing to preserve broadcast parity and selection stability.
 - Broadcast state lives in `broadcast_sessions` (one row per session id); all writes go through `runBroadcastAction` server fn using the pure `applyAction` reducer in `src/lib/graphics.ts` with optimistic `revision` checks — keeps preview/live semantics in one testable place.
 - Graphics embed the full template design in live/preview JSON, so public output routes never need template read access.

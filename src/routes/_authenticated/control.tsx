@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -55,6 +55,7 @@ function Control() {
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [scriptureTpl, setScriptureTpl] = useState<string>("");
+  const actionTail = useRef<Promise<void>>(Promise.resolve());
 
   const scriptureTemplates = [...(templates.data ?? [])].sort((a, b) => Number(b.kind === "scripture") - Number(a.kind === "scripture"));
   const activeScripture = scriptureTemplates.find((t) => t.id === scriptureTpl) ?? scriptureTemplates[0];
@@ -62,6 +63,10 @@ function Control() {
   const act = useCallback(
     async (action: BroadcastAction, label: string) => {
       if (!canEdit) { toast.error("Your account is view-only"); return; }
+      const previous = actionTail.current;
+      let release: () => void = () => {};
+      actionTail.current = new Promise<void>((resolve) => { release = resolve; });
+      await previous;
       setBusy(action.type);
       try {
         const next = await run({ data: { session, action } });
@@ -71,6 +76,7 @@ function Control() {
         toast.error(`${label} failed: ${(err as Error).message}`);
       } finally {
         setBusy(null);
+        release();
       }
     },
     [run, session, setState, canEdit],
