@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy } from "lucide-react";
+import { Copy, ExternalLink } from "lucide-react";
+import { outputUrl } from "@/lib/output-links";
 import { sessionsQuery } from "@/components/broadcast/SessionPicker";
 import { Button } from "@/components/ui/button";
 
@@ -22,8 +22,6 @@ export const Route = createFileRoute("/_authenticated/setup")({
 
 function Setup() {
   const sessions = useQuery(sessionsQuery);
-  const [origin, setOrigin] = useState("");
-  useEffect(() => setOrigin(window.location.origin), []);
 
   const copy = async (u: string) => {
     try { await navigator.clipboard.writeText(u); toast.success("URL copied"); }
@@ -44,13 +42,14 @@ function Setup() {
         <section key={s.id} className="rounded-lg border border-border bg-card p-4">
           <h2 className="font-semibold">{s.name} <span className="font-mono text-xs text-muted-foreground">({s.id})</span></h2>
           <div className="mt-3 space-y-2">
-            {[["General", ""], ["Full screen", "?mode=full"], ["Lower third", "?mode=lower"]].map(([label, qs]) => {
-              const url = `${origin}/output/${s.id}${qs}`;
+            {([["General", "all"], ["Full screen", "full"], ["Lower third", "lower"]] as const).map(([label, mode]) => {
+              const url = outputUrl(s.id, mode);
               return (
                 <div key={label} className="flex items-center gap-2">
                   <span className="w-24 text-sm">{label}</span>
                   <code className="flex-1 truncate rounded bg-monitor px-2 py-1.5 font-mono text-xs">{url}</code>
                   <Button size="sm" variant="secondary" onClick={() => copy(url)} aria-label={`Copy ${label} URL for ${s.name}`}><Copy /> Copy</Button>
+                  <Button size="icon" variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label} output for ${s.name}`} title={`Open ${label} output`}><ExternalLink /></a></Button>
                 </div>
               );
             })}

@@ -10,9 +10,9 @@ export const Route = createFileRoute("/output/$session")({
   validateSearch: z.object({ mode: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Broadcast output" },
+      { title: "Live output — Sanctuary Broadcast" },
       { name: "description", content: "Transparent 1920×1080 browser source." },
-      { property: "og:title", content: "Broadcast output" },
+      { property: "og:title", content: "Live output — Sanctuary Broadcast" },
       { property: "og:description", content: "Transparent 1920×1080 browser source." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
