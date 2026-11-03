@@ -1,4 +1,5 @@
 # Desk update
+- [ ] Replace position controls with percentage left/right/top/bottom screen-edge margins and verify element movement.
 - [x] Add PowerPoint-style overlay editing with a slide workspace, resize handles, arrangement tools, and undo/redo; verified save/reload in a temporary template, then removed it.
 - [x] Automatically fit the full designed overlay to the output viewport without distortion; 29 tests passed and signed-in editor/output verified at desktop, 16:9, 4:3, and portrait sizes.
 - [x] Add reusable scripture and lower-third animation presets; verified all five presets, replay and saved settings.

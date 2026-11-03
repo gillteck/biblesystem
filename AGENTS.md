@@ -12,7 +12,7 @@
 ## Architecture rules
 - Animation presets are pure, client-safe motion-only transformations of design JSON; applying a preset never changes content, geometry, layout or assets, and uses the shared renderer for replay and broadcast.
 - Output setup generates browser-source links from the configured published broadcast origin, not the editor preview host, so copied links work outside Lovable.
-- Template geometry controls convert canvas pixels to percentages at the editor boundary; stored designs retain 1920×1080 coordinates to preserve existing overlays and renderer parity.
+- Template geometry controls use pure percentage screen-edge margin/size conversions at the editor boundary; margins move without resizing and stored designs retain 1920×1080 coordinates to preserve existing overlays and renderer parity.
 - The slide editor keeps local bounded design history and uses pure resize/alignment helpers; pointer gestures create one undo step so editing remains predictable.
 - Public output contains the shared 1920×1080 stage inside its viewport using uniform scaling and transparent margins; original template coordinates remain unchanged so every output preserves complete overlays without distortion.
 - The control desk serializes broadcast actions in click order so preview requests cannot race double-click live activation or revert a later verse.
