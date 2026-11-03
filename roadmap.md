@@ -1,4 +1,6 @@
 # Desk update
+- [ ] Add PowerPoint-style overlay editing with a slide workspace, resize handles, arrangement tools, and undo/redo.
+- [ ] Automatically fit the full designed overlay to the output viewport without distortion; test editor and output.
 - [x] Add reusable scripture and lower-third animation presets; verified all five presets, replay and saved settings.
 - [x] Change element position and dimensions to percentage controls and test conversions.
 - [x] Verify double-click verse switching with the selected designed overlay, uploaded photo, and published output links; isolated test data removed.
