@@ -36,11 +36,11 @@ function Output() {
   }, []);
 
   return (
-    <div style={{ width: 1920, height: 1080, overflow: "hidden", position: "fixed", inset: 0 }}>
+    <div className="fixed inset-0 overflow-hidden">
       {out?.kind === "blackout" && <div data-testid="blackout" style={{ position: "absolute", inset: 0, background: "#000" }} />}
       {out?.kind === "graphic" && (
         <GraphicStage
-          fixed
+          fit
           design={out.graphic.design}
           data={out.graphic.data}
           animKey={`${out.graphic.templateId}-${out.graphic.label}`}
