@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STAGE_H, STAGE_W, bindText, type Design } from "@/lib/graphics";
+import { fitStage } from "@/lib/stage-fit";
 
 /** Renders a design on a 1920×1080 stage, scaled to fit its parent. Used by editor, monitors and output. */
 export function GraphicStage({
   design,
   data,
   fixed,
+  fit = false,
   children,
   animKey,
   animate = true,
@@ -13,31 +15,39 @@ export function GraphicStage({
   design: Design | null;
   data: Record<string, string>;
   fixed?: boolean | undefined;
+  fit?: boolean;
   children?: React.ReactNode;
   animKey?: string | undefined;
   animate?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(fixed ? 1 : 0);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    if (fixed || !ref.current) return;
+    if ((fixed && !fit) || !ref.current) return;
     const el = ref.current;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / STAGE_W));
+    const measure = () => {
+      const next = fit ? fitStage(el.clientWidth, el.clientHeight) : { scale: el.clientWidth / STAGE_W, x: 0, y: 0 };
+      setScale(next.scale);
+      setOffset({ x: next.x, y: next.y });
+    };
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    setScale(el.clientWidth / STAGE_W);
+    measure();
     return () => ro.disconnect();
-  }, [fixed]);
+  }, [fixed, fit]);
 
   return (
     <div
       ref={ref}
       className="relative overflow-hidden"
-      style={fixed ? { width: STAGE_W, height: STAGE_H } : { width: "100%", aspectRatio: "16 / 9" }}
+      style={fit ? { width: "100%", height: "100%" } : fixed ? { width: STAGE_W, height: STAGE_H } : { width: "100%", aspectRatio: "16 / 9" }}
     >
       <div
         className="absolute left-0 top-0 origin-top-left"
-        style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}
+        data-testid="graphic-stage"
+        style={{ width: STAGE_W, height: STAGE_H, transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}
       >
         {design && (
           <div
