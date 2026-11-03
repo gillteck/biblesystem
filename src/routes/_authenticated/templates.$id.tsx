@@ -134,7 +134,7 @@ function Editor() {
   const pickFile = (target: string | null) => { replaceTarget.current = target; fileRef.current?.click(); };
 
   function startDrag(e: React.PointerEvent, el: GraphicElement, mode: "move" | ResizeHandle) {
-    if (!canEdit) return;
+    if (!canEdit || !design) return;
     e.stopPropagation(); e.preventDefault();
     setSel(el.id);
     remember(design);
@@ -188,8 +188,8 @@ function Editor() {
         <Button variant="ghost" size="icon" title="Title-safe guides" aria-label="Title-safe guides" aria-pressed={guides} onClick={() => setGuides((value) => !value)}><Grid3x3 /></Button>
         <Button variant="secondary" className="ml-auto" onClick={() => { setPlaying(true); setReplay((n) => n + 1); }}><Play /> Replay</Button>
       </div>
-      <div className="grid min-w-0 gap-4 xl:grid-cols-[200px_minmax(0,1fr)_280px]">
-      <aside className="min-w-0 space-y-3 border-r border-border pr-3">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[200px_minmax(0,1fr)_280px]">
+      <aside className="order-3 min-w-0 space-y-3 border-r border-border pr-3 lg:col-span-2 lg:row-start-2 xl:order-none xl:col-span-1 xl:col-start-1 xl:row-start-1">
         <Link to="/templates" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Templates</Link>
         <div className="space-y-1"><Label htmlFor="tn">Name</Label><Input id="tn" value={name} onChange={(e) => meta(() => setName(e.target.value))} /></div>
         <div className="space-y-1"><Label htmlFor="tk">Type</Label>
@@ -216,7 +216,7 @@ function Editor() {
         </ul>
       </aside>
 
-      <div className="min-w-0 xl:col-start-2 xl:row-start-1">
+      <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 xl:order-none xl:col-start-2">
         <div className="mb-2 flex justify-between text-xs text-muted-foreground"><span>Slide 1</span><span>16:9 · 1920 × 1080</span></div>
         <div ref={stageRef} aria-label="Overlay slide" className={`monitor-checker relative overflow-hidden border border-border ${guides ? "safe-guides" : ""}`} onPointerDown={() => setSel(null)}>
           <GraphicStage design={design} data={sample} animate={playing} animKey={`replay-${replay}`}>
@@ -239,7 +239,7 @@ function Editor() {
         </fieldset>
       </div>
 
-      <aside className="min-w-0 space-y-3 border-l border-border pl-3">
+      <aside className="order-2 min-w-0 space-y-3 border-l border-border pl-3 lg:col-start-2 lg:row-start-1 xl:order-none xl:col-start-3">
         <h2 className="text-sm font-semibold">{selected ? "Format element" : "Format"}</h2>
         {!selected ? <p className="text-sm text-muted-foreground">No element selected</p> : (
           <>
