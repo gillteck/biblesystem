@@ -7,7 +7,7 @@ import { parseOutputMode, resolveOutput, STAGE_H, STAGE_W } from "@/lib/graphics
 
 export const Route = createFileRoute("/output/$session")({
   ssr: false,
-  validateSearch: z.object({ mode: z.string().optional(), debug: z.string().optional() }),
+  validateSearch: z.object({ mode: z.string().optional(), debug: z.coerce.string().optional() }),
   head: () => ({
     meta: [
       { title: "Live output — Sanctuary Broadcast" },
