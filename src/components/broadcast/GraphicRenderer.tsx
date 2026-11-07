@@ -11,6 +11,7 @@ export function GraphicStage({
   children,
   animKey,
   animate = true,
+  onMeasure,
 }: {
   design: Design | null;
   data: Record<string, string>;
@@ -19,24 +20,31 @@ export function GraphicStage({
   children?: React.ReactNode;
   animKey?: string | undefined;
   animate?: boolean;
+  onMeasure?: ((m: { scale: number; x: number; y: number; width: number; height: number }) => void) | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(fixed ? 1 : 0);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  // Initialize from the real viewport so the very first paint is already correct (no scale-0 flash in OBS/vMix).
+  const initial = () =>
+    fixed ? { scale: 1, x: 0, y: 0 } : fit && typeof window !== "undefined" ? fitStage(window.innerWidth, window.innerHeight) : { scale: 0, x: 0, y: 0 };
+  const [scale, setScale] = useState(() => initial().scale);
+  const [offset, setOffset] = useState(() => ({ x: initial().x, y: initial().y }));
 
   useEffect(() => {
     if ((fixed && !fit) || !ref.current) return;
     const el = ref.current;
     const measure = () => {
-      const next = fit ? fitStage(el.clientWidth, el.clientHeight) : { scale: el.clientWidth / STAGE_W, x: 0, y: 0 };
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      const next = fit ? fitStage(width, height) : { scale: width / STAGE_W, x: 0, y: 0 };
       setScale(next.scale);
       setOffset({ x: next.x, y: next.y });
+      onMeasure?.({ ...next, width, height });
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     measure();
     return () => ro.disconnect();
-  }, [fixed, fit]);
+  }, [fixed, fit, onMeasure]);
 
   return (
     <div
