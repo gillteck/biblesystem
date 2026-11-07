@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { GraphicStage } from "@/components/broadcast/GraphicRenderer";
 import { useBroadcastSession } from "@/hooks/use-broadcast-session";
