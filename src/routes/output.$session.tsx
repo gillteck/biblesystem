@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { GraphicStage } from "@/components/broadcast/GraphicRenderer";
 import { useBroadcastSession } from "@/hooks/use-broadcast-session";
-import { parseOutputMode, resolveOutput } from "@/lib/graphics";
+import { parseOutputMode, resolveOutput, STAGE_H, STAGE_W } from "@/lib/graphics";
 
 export const Route = createFileRoute("/output/$session")({
   ssr: false,
