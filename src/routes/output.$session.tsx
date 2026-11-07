@@ -7,7 +7,7 @@ import { parseOutputMode, resolveOutput } from "@/lib/graphics";
 
 export const Route = createFileRoute("/output/$session")({
   ssr: false,
-  validateSearch: z.object({ mode: z.string().optional() }),
+  validateSearch: z.object({ mode: z.string().optional(), debug: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Live output — Sanctuary Broadcast" },
@@ -24,15 +24,20 @@ export const Route = createFileRoute("/output/$session")({
 
 function Output() {
   const { session } = Route.useParams();
-  const { mode } = Route.useSearch();
+  const { mode, debug } = Route.useSearch();
   const { state } = useBroadcastSession(session, { pollMs: 3000 });
   const out = resolveOutput(state, parseOutputMode(mode));
+  const [measure, setMeasure] = useState<{ scale: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
+    // Clean broadcast endpoint: transparent, no margins, no scrollbars — on both html and body.
     const els = [document.documentElement, document.body];
-    els.forEach((el) => el.style.setProperty("background", "transparent", "important"));
-    document.body.style.overflow = "hidden";
-    document.body.style.margin = "0";
+    els.forEach((el) => {
+      el.style.setProperty("background", "transparent", "important");
+      el.style.setProperty("margin", "0", "important");
+      el.style.setProperty("padding", "0", "important");
+      el.style.setProperty("overflow", "hidden", "important");
+    });
   }, []);
 
   return (
@@ -44,7 +49,28 @@ function Output() {
           design={out.graphic.design}
           data={out.graphic.data}
           animKey={`${out.graphic.templateId}-${out.graphic.label}`}
+          onMeasure={setMeasure}
         />
+      )}
+      {debug != null && (
+        <div
+          data-testid="output-debug"
+          style={{
+            position: "absolute",
+            left: 8,
+            top: 8,
+            zIndex: 9999,
+            background: "rgba(0,0,0,0.75)",
+            color: "#0f0",
+            font: "12px/1.5 monospace",
+            padding: "6px 10px",
+            borderRadius: 4,
+            pointerEvents: "none",
+            whiteSpace: "pre",
+          }}
+        >
+          {`Logical Canvas: ${STAGE_W} × ${STAGE_H}\nAspect Ratio: 16:9\nViewport: ${measure?.width ?? 0} × ${measure?.height ?? 0}\nScale: ${(measure?.scale ?? 0).toFixed(4)}\nOutput Mode: ${parseOutputMode(mode)}`}
+        </div>
       )}
     </div>
   );
