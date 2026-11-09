@@ -36,7 +36,8 @@ export function QuickPanel({
       const next = { ...s };
       for (const q of quick) {
         const stored = window.localStorage.getItem(`sb-quick-template-${q.kind}`);
-        if (stored) next[q.kind] = { ...next[q.kind], templateId: stored };
+        const prev = next[q.kind] ?? { title: q.title, subtitle: q.subtitle };
+        if (stored) next[q.kind] = { ...prev, templateId: stored };
       }
       return next;
     });
