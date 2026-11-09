@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
 import type { TemplateRow } from "@/lib/templates";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,18 @@ export function QuickPanel({
   const [values, setValues] = useState<Record<string, QuickVal>>(
     Object.fromEntries(quick.map((q) => [q.kind, { title: q.title, subtitle: q.subtitle }])),
   );
+  // Restore each section's chosen overlay after hydration (SSR must render the default first).
+  useEffect(() => {
+    setValues((s) => {
+      const next = { ...s };
+      for (const q of quick) {
+        const stored = window.localStorage.getItem(`sb-quick-template-${q.kind}`);
+        const prev = next[q.kind] ?? { title: q.title, subtitle: q.subtitle };
+        if (stored) next[q.kind] = { ...prev, templateId: stored };
+      }
+      return next;
+    });
+  }, []);
 
   return (
     <div className="space-y-3">
@@ -37,7 +49,13 @@ export function QuickPanel({
         const options = [...templates].sort((a, b) => Number(b.kind === q.kind) - Number(a.kind === q.kind));
         const v: QuickVal = values[q.kind] ?? { title: q.title, subtitle: q.subtitle };
         const tpl = options.find((t) => t.id === v.templateId) ?? options[0];
-        const set = (patch: Partial<QuickVal>) => setValues((s) => ({ ...s, [q.kind]: { ...v, ...s[q.kind], ...patch } }));
+        const set = (patch: Partial<QuickVal>) => {
+          // Remember the selected overlay per section until the operator changes it.
+          if (patch.templateId !== undefined) {
+            try { window.localStorage.setItem(`sb-quick-template-${q.kind}`, patch.templateId); } catch { /* storage unavailable */ }
+          }
+          setValues((s) => ({ ...s, [q.kind]: { ...v, ...s[q.kind], ...patch } }));
+        };
         return (
           <fieldset key={q.kind} className="rounded-md border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{q.label}</legend>

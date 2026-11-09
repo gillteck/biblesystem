@@ -10,6 +10,7 @@ import type { BroadcastAction, Graphic } from "@/lib/graphics";
 import { makeGraphic, templatesQuery, type TemplateRow } from "@/lib/templates";
 import { useBroadcastSession } from "@/hooks/use-broadcast-session";
 import { useMe } from "@/hooks/use-role";
+import { usePersistentState } from "@/lib/use-persistent-state";
 import { Monitor } from "@/components/broadcast/Monitor";
 import { ScripturePanel } from "@/components/broadcast/ScripturePanel";
 import { QueuePanel } from "@/components/broadcast/QueuePanel";
@@ -54,7 +55,8 @@ function Control() {
   const run = useServerFn(runBroadcastAction);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
-  const [scriptureTpl, setScriptureTpl] = useState<string>("");
+  // The chosen scripture overlay stays selected (across reloads) until the operator changes it.
+  const [scriptureTpl, setScriptureTpl] = usePersistentState("sb-scripture-template", "");
   const actionTail = useRef<Promise<void>>(Promise.resolve());
 
   const scriptureTemplates = [...(templates.data ?? [])].sort((a, b) => Number(b.kind === "scripture") - Number(a.kind === "scripture"));

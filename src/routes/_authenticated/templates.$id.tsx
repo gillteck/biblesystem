@@ -30,7 +30,11 @@ export const Route = createFileRoute("/_authenticated/templates/$id")({
   component: Editor,
 });
 
-const FONTS = ["Inter Tight", "Cormorant Garamond", "IBM Plex Sans", "JetBrains Mono", "Georgia"];
+const FONTS = [
+  "Inter Tight", "Montserrat", "Open Sans", "Lato", "Oswald", "Roboto Condensed", "Ubuntu", "Bebas Neue",
+  "Cormorant Garamond", "Playfair Display", "Merriweather", "Great Vibes",
+  "IBM Plex Sans", "JetBrains Mono", "Georgia", "Arial",
+];
 const KINDS = ["scripture", "welcome", "service", "preacher", "announcement", "thanks", "custom"];
 const MOTIONS = [{ value: "none", label: "None / Cut" }, { value: "fade", label: "Fade" }, { value: "slide", label: "Slide up" }, { value: "slide-down", label: "Slide down" }, { value: "slide-left", label: "Slide left" }, { value: "slide-right", label: "Slide right" }, { value: "zoom", label: "Zoom in" }];
 const EASINGS = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"] as const;
