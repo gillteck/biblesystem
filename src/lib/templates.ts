@@ -23,7 +23,20 @@ export const templatesQuery = queryOptions({
   },
 });
 
+/** Verse reference with the Bible version, e.g. "John 3:16 (KJV)". */
+export function formatReference(reference: string, translation?: string): string {
+  if (!translation || reference.includes(translation)) return reference;
+  return `${reference} (${translation})`;
+}
+
 export function makeGraphic(t: TemplateRow, data: Record<string, string>, label: string): Graphic {
-  const boundData = data["reference"] ? { title: data["reference"], subtitle: data["translation"] ?? "", ...data } : data;
+  const boundData = data["reference"]
+    ? {
+        subtitle: data["translation"] ?? "",
+        ...data,
+        title: formatReference(data["reference"], data["translation"]),
+        reference: formatReference(data["reference"], data["translation"]),
+      }
+    : data;
   return { templateId: t.id, templateName: t.name, layout: t.layout, design: t.design, data: boundData, label };
 }

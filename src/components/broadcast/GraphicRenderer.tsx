@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STAGE_H, STAGE_W, bindText, type Design, type GraphicElement } from "@/lib/graphics";
 import { fitStage } from "@/lib/stage-fit";
 
-/** Text that shrinks its font size until it fits inside its element box. Never grows beyond the configured size. */
+/** Text that auto-fits its element box: shrinks long text until it fits, grows short text to fill the area. */
 function FitText({ el, value }: { el: GraphicElement; value: string }) {
   const base = el.fontSize ?? 40;
   const ref = useRef<HTMLSpanElement>(null);
