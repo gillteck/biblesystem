@@ -24,8 +24,8 @@ describe("simultaneous scripture outputs", () => {
     expect(graphicAt(row, "full").layout).toBe("fullscreen");
     expect(graphicAt(row, "lower").layout).toBe("lowerthird");
     for (const mode of ["full", "lower"] as const) {
-      expect(graphicAt(row, mode).data.reference).toBe("John 3:16 (KJV)");
-      expect(graphicAt(row, mode).data.text).toBe("For God so loved the world");
+      expect(graphicAt(row, mode).data["reference"]).toBe("John 3:16 (KJV)");
+      expect(graphicAt(row, mode).data["text"]).toBe("For God so loved the world");
     }
   });
   it("retains each selected complete design when switching verses", () => {
@@ -33,17 +33,17 @@ describe("simultaneous scripture outputs", () => {
     const next = applyAction(first, { type: "send_live", graphic: verse("John 11:35", "Jesus wept.") });
     expect(graphicAt(next, "full").design).toEqual(full.design);
     expect(graphicAt(next, "lower").design).toEqual(lower.design);
-    expect(graphicAt(next, "full").data.text).toBe("Jesus wept.");
-    expect(graphicAt(next, "lower").data.text).toBe("Jesus wept.");
+    expect(graphicAt(next, "full").data["text"]).toBe("Jesus wept.");
+    expect(graphicAt(next, "lower").data["text"]).toBe("Jesus wept.");
   });
   it("previews both designs without changing either live output, then takes both together", () => {
     const first = applyAction(base, { type: "send_live", graphic: verse("John 3:16", "First") });
     const preview = applyAction(first, { type: "set_preview", graphic: verse("John 11:35", "Jesus wept.") });
-    expect(graphicAt(preview, "full").data.text).toBe("First");
-    expect(graphicAt(preview, "lower").data.text).toBe("First");
+    expect(graphicAt(preview, "full").data["text"]).toBe("First");
+    expect(graphicAt(preview, "lower").data["text"]).toBe("First");
     const taken = applyAction(preview, { type: "take" });
-    expect(graphicAt(taken, "full").data.text).toBe("Jesus wept.");
-    expect(graphicAt(taken, "lower").data.text).toBe("Jesus wept.");
+    expect(graphicAt(taken, "full").data["text"]).toBe("Jesus wept.");
+    expect(graphicAt(taken, "lower").data["text"]).toBe("Jesus wept.");
   });
   it("hides, clears and blacks out both outputs together", () => {
     const state = applyAction(base, { type: "send_live", graphic: verse("John 11:35", "Jesus wept.") });
@@ -58,6 +58,6 @@ describe("simultaneous scripture outputs", () => {
     const single: Graphic = { templateId: lower.id, templateName: lower.name, layout: lower.layout, design: lower.design, data: { title: "Preacher" }, label: "Preacher" };
     const next = applyAction(state, { type: "send_live", graphic: single });
     expect(resolveOutput(next, "full")).toBeNull();
-    expect(graphicAt(next, "lower").data.title).toBe("Preacher");
+    expect(graphicAt(next, "lower").data["title"]).toBe("Preacher");
   });
 });
