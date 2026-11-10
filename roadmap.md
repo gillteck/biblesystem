@@ -1,4 +1,5 @@
 # Desk update
+- [ ] Make verse text automatically grow for short verses and shrink for long verses; verify text replacement and output fitting.
 - [x] Replace position controls with percentage left/right/top/bottom screen-edge margins; all four verified signed-in without saving changes, undo verified, and 11 tests passed.
 - [x] Add PowerPoint-style overlay editing with a slide workspace, resize handles, arrangement tools, and undo/redo; verified save/reload in a temporary template, then removed it.
 - [x] Automatically fit the full designed overlay to the output viewport without distortion; 29 tests passed and signed-in editor/output verified at desktop, 16:9, 4:3, and portrait sizes.

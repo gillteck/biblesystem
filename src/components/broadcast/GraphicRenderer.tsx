@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { STAGE_H, STAGE_W, bindText, type Design, type GraphicElement } from "@/lib/graphics";
 import { fitStage } from "@/lib/stage-fit";
+import { fitFontSize } from "@/lib/text-fit";
 
 /** Text that auto-fits its element box: shrinks long text until it fits, grows short text to fill the area. */
 function FitText({ el, value }: { el: GraphicElement; value: string }) {
@@ -8,22 +9,36 @@ function FitText({ el, value }: { el: GraphicElement; value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState(base);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const span = ref.current;
     const box = span?.parentElement;
     if (!span || !box) return;
-    let s = base;
-    span.style.fontSize = `${s}px`;
-    let guard = 90;
-    while (guard-- > 0 && s > 8 && (span.scrollHeight > box.clientHeight + 1 || span.scrollWidth > box.clientWidth + 1)) {
-      s = Math.max(8, Math.floor(s * 0.92));
+    let active = true;
+    const measure = () => {
+      if (!active || !box.clientWidth || !box.clientHeight) return;
+      if (!value.trim()) { setSize(base); return; }
+      const s = fitFontSize(Math.min(400, box.clientHeight / 1.25), (candidate) => {
+        span.style.fontSize = `${candidate}px`;
+        return span.scrollHeight <= box.clientHeight && span.scrollWidth <= box.clientWidth;
+      });
       span.style.fontSize = `${s}px`;
-    }
-    setSize(s);
+      setSize(s);
+    };
+    measure();
+    // Refit after a selected web font arrives, rather than retaining fallback-font measurements.
+    void document.fonts?.ready.then(measure);
+    document.fonts?.addEventListener("loadingdone", measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => {
+      active = false;
+      observer.disconnect();
+      document.fonts?.removeEventListener("loadingdone", measure);
+    };
   }, [value, base, el.w, el.h, el.fontWeight, el.fontFamily, el.align]);
 
   return (
-    <span ref={ref} style={{ width: "100%", fontSize: size }}>
+    <span ref={ref} style={{ width: "100%", fontSize: size, overflowWrap: "anywhere", minWidth: 0 }}>
       {value}
     </span>
   );
