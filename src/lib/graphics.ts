@@ -43,13 +43,17 @@ export type Design = z.infer<typeof designSchema>;
 export const layoutSchema = z.enum(["fullscreen", "lowerthird"]);
 export type Layout = z.infer<typeof layoutSchema>;
 
-export const graphicSchema = z.object({
+const singleGraphicSchema = z.object({
   templateId: z.string().max(64).nullable(),
   templateName: z.string().max(200),
   layout: layoutSchema,
   design: designSchema,
   data: z.record(z.string().max(80), z.string().max(4000)),
   label: z.string().max(300),
+});
+// A single atomic broadcast frame can carry a separate design for each audience.
+export const graphicSchema = singleGraphicSchema.extend({
+  outputs: z.object({ full: singleGraphicSchema, lower: singleGraphicSchema }).optional(),
 });
 export type Graphic = z.infer<typeof graphicSchema>;
 
@@ -107,9 +111,10 @@ export function resolveOutput(
   if (!state) return null;
   if (state.blackout) return { kind: "blackout" };
   if (!state.visible || !state.live) return null;
-  if (mode === "full" && state.live.layout !== "fullscreen") return null;
-  if (mode === "lower" && state.live.layout !== "lowerthird") return null;
-  return { kind: "graphic", graphic: state.live };
+  const graphic = mode !== "all" && state.live.outputs ? state.live.outputs[mode] : state.live;
+  if (mode === "full" && graphic.layout !== "fullscreen") return null;
+  if (mode === "lower" && graphic.layout !== "lowerthird") return null;
+  return { kind: "graphic", graphic };
 }
 
 export function bindText(text: string, data: Record<string, string>): string {

@@ -40,3 +40,11 @@ export function makeGraphic(t: TemplateRow, data: Record<string, string>, label:
     : data;
   return { templateId: t.id, templateName: t.name, layout: t.layout, design: t.design, data: boundData, label };
 }
+
+/** One verse, two complete overlay designs, committed in one session revision. */
+export function makeScriptureGraphic(full: TemplateRow, lower: TemplateRow, verse: { reference: string; text: string; translation: string }): Graphic {
+  const data = { reference: verse.reference, text: verse.text, translation: verse.translation };
+  const fullGraphic = makeGraphic(full, data, verse.reference);
+  const lowerGraphic = makeGraphic(lower, data, verse.reference);
+  return { ...fullGraphic, outputs: { full: fullGraphic, lower: lowerGraphic } };
+}
