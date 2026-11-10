@@ -60,7 +60,7 @@ describe("output rendering", () => {
     if (output?.kind !== "graphic") throw new Error("Missing selected overlay");
     expect(output.graphic.templateId).toBe("selected");
     expect(output.graphic.design).toEqual(design);
-    expect(bindText("{{title}}: {{text}}", output.graphic.data)).toBe("Genesis 1:3: Let there be light");
+    expect(bindText("{{title}}: {{text}}", output.graphic.data)).toBe("Genesis 1:3 (KJV): Let there be light");
   });
   it("is transparent when hidden", () => {
     expect(resolveOutput({ ...base, live: g("A"), visible: false }, "all")).toBeNull();

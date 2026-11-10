@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Automatic text sizing uses DOM measurements and a bounded binary search in the shared renderer, refitting on text, geometry and font loading changes so editor, monitors and output stay consistent without modifying saved designs.
 - Animation presets are pure, client-safe motion-only transformations of design JSON; applying a preset never changes content, geometry, layout or assets, and uses the shared renderer for replay and broadcast.
 - Output setup generates browser-source links from the configured published broadcast origin, not the editor preview host, so copied links work outside Lovable.
 - Template geometry controls use pure percentage screen-edge margin/size conversions at the editor boundary; margins move without resizing and stored designs retain 1920×1080 coordinates to preserve existing overlays and renderer parity.
