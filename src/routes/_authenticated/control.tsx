@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Send, XCircle, EyeOff, Eye, OctagonX, Wifi, WifiOff } from "lucide-react";
 import { runBroadcastAction } from "@/lib/broadcast.functions";
-import type { BroadcastAction, Graphic } from "@/lib/graphics";
-import { makeGraphic, templatesQuery, type TemplateRow } from "@/lib/templates";
+import type { BroadcastAction, Graphic, OutputMode } from "@/lib/graphics";
+import { makeGraphic, makeScriptureGraphic, templatesQuery, type TemplateRow } from "@/lib/templates";
 import { useBroadcastSession } from "@/hooks/use-broadcast-session";
 import { useMe } from "@/hooks/use-role";
 import { usePersistentState } from "@/lib/use-persistent-state";
@@ -17,6 +17,7 @@ import { QueuePanel } from "@/components/broadcast/QueuePanel";
 import { QuickPanel } from "@/components/broadcast/QuickPanel";
 import { SessionPicker } from "@/components/broadcast/SessionPicker";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -57,10 +58,15 @@ function Control() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   // The chosen scripture overlay stays selected (across reloads) until the operator changes it.
   const [scriptureTpl, setScriptureTpl] = usePersistentState("sb-scripture-template", "");
+  const [lowerTpl, setLowerTpl] = usePersistentState("sb-scripture-lower-template", "");
+  const [monitorMode, setMonitorMode] = useState<OutputMode>("full");
   const actionTail = useRef<Promise<void>>(Promise.resolve());
 
   const scriptureTemplates = [...(templates.data ?? [])].sort((a, b) => Number(b.kind === "scripture") - Number(a.kind === "scripture"));
-  const activeScripture = scriptureTemplates.find((t) => t.id === scriptureTpl) ?? scriptureTemplates[0];
+  const fullTemplates = scriptureTemplates.filter((t) => t.layout === "fullscreen");
+  const lowerTemplates = scriptureTemplates.filter((t) => t.layout === "lowerthird");
+  const activeScripture = fullTemplates.find((t) => t.id === scriptureTpl) ?? fullTemplates[0];
+  const activeLower = lowerTemplates.find((t) => t.id === lowerTpl) ?? lowerTemplates.find((t) => t.id === scriptureTpl) ?? lowerTemplates[0];
 
   const act = useCallback(
     async (action: BroadcastAction, label: string) => {
@@ -86,17 +92,13 @@ function Control() {
 
   const setPreview = (g: Graphic) => act({ type: "set_preview", graphic: g }, "Preview");
   const previewTemplate = (t: TemplateRow, data: Record<string, string>, label: string) => setPreview(makeGraphic(t, data, label));
-  // Saved-verse rows carry extra DB fields (note, position, created_by, created_at);
-  // the action schema only accepts string values, so pass just the verse fields.
-  const cleanVerse = (v: { reference: string; text: string; translation: string }) => ({ reference: v.reference, text: v.text, translation: v.translation });
   const previewVerse = (v: { reference: string; text: string; translation: string }) => {
-    if (!activeScripture) { toast.error("No scripture template available"); return; }
-    previewTemplate(activeScripture, cleanVerse(v), v.reference);
+    if (!activeScripture || !activeLower) { toast.error("Choose a full-screen and a lower-third overlay first"); return; }
+    setPreview(makeScriptureGraphic(activeScripture, activeLower, v));
   };
   const sendVerseLive = (v: { reference: string; text: string; translation: string }) => {
-    if (!activeScripture) { toast.error("No scripture template available"); return; }
-    const verse = cleanVerse(v);
-    act({ type: "send_live", graphic: makeGraphic(activeScripture, verse, verse.reference) }, `${verse.reference} is live`);
+    if (!activeScripture || !activeLower) { toast.error("Choose a full-screen and a lower-third overlay first"); return; }
+    act({ type: "send_live", graphic: makeScriptureGraphic(activeScripture, activeLower, v) }, `${v.reference} is live on both outputs`);
   };
 
   const take = () => (state?.preview ? act({ type: "take" }, "Sent to live") : toast.error("Preview is empty"));
@@ -146,9 +148,16 @@ function Control() {
 
       {error && loaded && <div role="alert" className="rounded-md border border-destructive bg-destructive/10 p-3 text-sm">{error}</div>}
 
+      <div className="flex items-center gap-3">
+        <span className="text-sm text-muted-foreground">Monitors</span>
+        <div className="flex gap-1" role="group" aria-label="Monitor output">
+          <Button size="sm" variant={monitorMode === "full" ? "secondary" : "ghost"} aria-pressed={monitorMode === "full"} onClick={() => setMonitorMode("full")}>In-house</Button>
+          <Button size="sm" variant={monitorMode === "lower" ? "secondary" : "ghost"} aria-pressed={monitorMode === "lower"} onClick={() => setMonitorMode("lower")}>Online</Button>
+        </div>
+      </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
-        <Monitor kind="preview" graphic={state?.preview ?? null} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
-        <Monitor kind="live" graphic={state?.live ?? null} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
+        <Monitor kind="preview" graphic={state?.preview?.outputs?.[monitorMode === "lower" ? "lower" : "full"] ?? state?.preview ?? null} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
+        <Monitor kind="live" graphic={state?.live?.outputs?.[monitorMode === "lower" ? "lower" : "full"] ?? state?.live ?? null} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
 
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-3 md:col-span-2">
           <Button variant="take" size="lg" disabled={!canEdit || !state?.preview || !!busy} onClick={take} className="min-w-0 px-4">
@@ -176,12 +185,20 @@ function Control() {
           <TabsContent value="scripture" className="mt-4">
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)] xl:gap-6">
               <div className="min-w-0 space-y-3">
-                <label className="flex max-w-md items-center gap-3 text-sm text-muted-foreground">
-                  Style
-                  <select className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={activeScripture?.id ?? ""} onChange={(e) => setScriptureTpl(e.target.value)}>
-                    {scriptureTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.kind !== "scripture" ? ` (${t.kind})` : ""}</option>)}
-                  </select>
-                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {([
+                    { label: "In-house · Full screen", value: activeScripture?.id, options: fullTemplates, change: setScriptureTpl },
+                    { label: "Online · Lower third", value: activeLower?.id, options: lowerTemplates, change: setLowerTpl },
+                  ]).map((choice) => (
+                    <div key={choice.label} className="min-w-0 space-y-1.5">
+                      <span className="text-sm text-muted-foreground">{choice.label}</span>
+                      <Select value={choice.value ?? ""} onValueChange={choice.change} disabled={!canEdit}>
+                        <SelectTrigger className="w-full" aria-label={choice.label}><SelectValue placeholder="Choose overlay" /></SelectTrigger>
+                        <SelectContent>{choice.options.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </div>
+                  ))}
+                </div>
                 <ScripturePanel onPreview={previewVerse} onSendLive={sendVerseLive} canEdit={canEdit} />
               </div>
               <aside className="min-w-0 border border-border bg-card">

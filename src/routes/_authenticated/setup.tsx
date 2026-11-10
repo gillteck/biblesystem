@@ -42,12 +42,12 @@ function Setup() {
         <section key={s.id} className="rounded-lg border border-border bg-card p-4">
           <h2 className="font-semibold">{s.name} <span className="font-mono text-xs text-muted-foreground">({s.id})</span></h2>
           <div className="mt-3 space-y-2">
-            {([["General", "all"], ["Full screen", "full"], ["Lower third", "lower"]] as const).map(([label, mode]) => {
+            {([["General", "all"], ["In-house · Full screen", "full"], ["Online · Lower third", "lower"]] as const).map(([label, mode]) => {
               const url = outputUrl(s.id, mode);
               return (
-                <div key={label} className="flex items-center gap-2">
-                  <span className="w-24 text-sm">{label}</span>
-                  <code className="flex-1 truncate rounded bg-monitor px-2 py-1.5 font-mono text-xs">{url}</code>
+                <div key={label} className="flex flex-wrap items-center gap-2">
+                  <span className="w-full text-sm sm:w-40">{label}</span>
+                  <code className="min-w-0 flex-1 truncate rounded bg-monitor px-2 py-1.5 font-mono text-xs">{url}</code>
                   <Button size="sm" variant="secondary" onClick={() => copy(url)} aria-label={`Copy ${label} URL for ${s.name}`}><Copy /> Copy</Button>
                   <Button size="icon" variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label} output for ${s.name}`} title={`Open ${label} output`}><ExternalLink /></a></Button>
                 </div>
