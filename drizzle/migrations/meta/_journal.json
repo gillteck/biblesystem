@@ -15,6 +15,13 @@
       "when": 1793258836823,
       "tag": "0001_template_assets_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794488231369,
+      "tag": "0002_tighten_session_and_asset_reads",
+      "breakpoints": true
     }
   ]
 }
