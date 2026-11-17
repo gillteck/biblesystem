@@ -122,6 +122,12 @@ function Control() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // Show exactly what that audience's output would draw (verses split per output; other graphics only on their own layout).
+  const forMonitor = (g: Graphic | null | undefined) => {
+    if (!g) return null;
+    const pick = g.outputs ? g.outputs[monitorMode === "lower" ? "lower" : "full"] : g;
+    return pick.layout === (monitorMode === "lower" ? "lowerthird" : "fullscreen") ? pick : null;
+  };
   const onAir = !!state && !state.blackout && state.visible && !!state.live;
   const syncBadge = (
     <span className="flex items-center gap-1 font-mono text-[10px] uppercase text-muted-foreground" title={`Sync: ${status}`}>
@@ -156,8 +162,8 @@ function Control() {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
-        <Monitor kind="preview" graphic={state?.preview?.outputs?.[monitorMode === "lower" ? "lower" : "full"] ?? state?.preview ?? null} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
-        <Monitor kind="live" graphic={state?.live?.outputs?.[monitorMode === "lower" ? "lower" : "full"] ?? state?.live ?? null} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
+        <Monitor kind="preview" graphic={forMonitor(state?.preview)} status={busy === "set_preview" ? <span className="text-xs text-muted-foreground">Saving…</span> : syncBadge} />
+        <Monitor kind="live" graphic={forMonitor(state?.live)} hidden={state ? !state.visible : false} blackout={!!state?.blackout} status={syncBadge} />
 
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-3 md:col-span-2">
           <Button variant="take" size="lg" disabled={!canEdit || !state?.preview || !!busy} onClick={take} className="min-w-0 px-4">

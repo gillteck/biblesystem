@@ -61,3 +61,17 @@ describe("simultaneous scripture outputs", () => {
     expect(graphicAt(next, "lower").data["title"]).toBe("Preacher");
   });
 });
+import { applyAction as act2, resolveOutput as out2, type Graphic as G2 } from "@/lib/graphics";
+describe("name/service info replaces verses on both outputs", () => {
+  it("sending a lower-third name live removes the full-screen and lower-third verse", () => {
+    const mk = (layout: G2["layout"], label: string): G2 => ({ templateId: "t", templateName: "T", layout, label, data: {}, design: { background: "transparent", transition: "fade", elements: [] } });
+    const verse: G2 = { ...mk("fullscreen", "John 3:16"), outputs: { full: mk("fullscreen", "John 3:16"), lower: mk("lowerthird", "John 3:16") } };
+    let s = act2({ live: null, preview: null, visible: true, blackout: false }, { type: "send_live", graphic: verse });
+    expect(out2(s, "full")).not.toBeNull();
+    expect(out2(s, "lower")).not.toBeNull();
+    s = act2(s, { type: "send_live", graphic: mk("lowerthird", "Pastor") });
+    expect(out2(s, "full")).toBeNull();
+    const lower = out2(s, "lower");
+    expect(lower?.kind === "graphic" && lower.graphic.label).toBe("Pastor");
+  });
+});
