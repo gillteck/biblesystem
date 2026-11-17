@@ -11,6 +11,7 @@ import { makeGraphic, makeScriptureGraphic, templatesQuery, type TemplateRow } f
 import { useBroadcastSession } from "@/hooks/use-broadcast-session";
 import { useMe } from "@/hooks/use-role";
 import { usePersistentState } from "@/lib/use-persistent-state";
+import { pickTemplate } from "@/lib/template-defaults";
 import { Monitor } from "@/components/broadcast/Monitor";
 import { ScripturePanel } from "@/components/broadcast/ScripturePanel";
 import { QueuePanel } from "@/components/broadcast/QueuePanel";
@@ -65,8 +66,8 @@ function Control() {
   const scriptureTemplates = [...(templates.data ?? [])].sort((a, b) => Number(b.kind === "scripture") - Number(a.kind === "scripture"));
   const fullTemplates = scriptureTemplates.filter((t) => t.layout === "fullscreen");
   const lowerTemplates = scriptureTemplates.filter((t) => t.layout === "lowerthird");
-  const activeScripture = fullTemplates.find((t) => t.id === scriptureTpl) ?? fullTemplates[0];
-  const activeLower = lowerTemplates.find((t) => t.id === lowerTpl) ?? lowerTemplates.find((t) => t.id === scriptureTpl) ?? lowerTemplates[0];
+  const activeScripture = pickTemplate(fullTemplates, scriptureTpl, "scripture_full");
+  const activeLower = pickTemplate(lowerTemplates, lowerTpl, "scripture_lower");
 
   const act = useCallback(
     async (action: BroadcastAction, label: string) => {

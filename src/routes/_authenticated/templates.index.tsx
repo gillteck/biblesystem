@@ -1,3 +1,4 @@
+import { DEFAULT_SLOTS } from "@/lib/template-defaults";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -28,6 +29,19 @@ export const Route = createFileRoute("/_authenticated/templates/")({
   }),
   component: Templates,
 });
+
+async function setDefault(slot: string, id: string, storageKey: string, qc: ReturnType<typeof useQueryClient>) {
+  const clear = await supabase.from("templates").update({ default_for: null }).eq("default_for", slot);
+  if (clear.error) { toast.error(clear.error.message); return; }
+  if (id) {
+    const { error } = await supabase.from("templates").update({ default_for: slot }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+  }
+  // Let this device follow the new default instead of an older personal pick.
+  try { window.localStorage.removeItem(storageKey); } catch { /* storage unavailable */ }
+  toast.success("Default template saved");
+  await qc.invalidateQueries({ queryKey: ["templates"] });
+}
 
 const sample = { text: "For God so loved the world…", reference: "John 3:16", translation: "KJV", title: "Title", subtitle: "Subtitle" };
 
@@ -74,6 +88,28 @@ function Templates() {
           </DialogContent>
         </Dialog>
       </div>
+      {q.data && q.data.length > 0 && (
+        <section className="mb-6 rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">Default templates</h2>
+          <p className="mb-3 text-sm text-muted-foreground">Used by every output on the control desk until an operator picks a different one.</p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {DEFAULT_SLOTS.map((d) => {
+              const opts = q.data.filter((t) => !("layout" in d) || t.layout === d.layout);
+              const cur = q.data.find((t) => t.default_for === d.slot)?.id ?? "";
+              return (
+                <div key={d.slot} className="space-y-1">
+                  <Label htmlFor={`def-${d.slot}`}>{d.label}</Label>
+                  <select id={`def-${d.slot}`} disabled={!canEdit} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={cur}
+                    onChange={(e) => void setDefault(d.slot, e.target.value, d.storageKey, qc)}>
+                    <option value="">No default (first match)</option>
+                    {opts.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {q.isLoading && <p className="text-muted-foreground">Loading…</p>}
       {q.error && <p className="text-destructive">{(q.error as Error).message}</p>}
       {q.data?.length === 0 && <p className="text-muted-foreground">No templates yet.</p>}

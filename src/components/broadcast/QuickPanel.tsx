@@ -1,3 +1,4 @@
+import { pickTemplate } from "@/lib/template-defaults";
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
 import type { TemplateRow } from "@/lib/templates";
@@ -48,7 +49,7 @@ export function QuickPanel({
       {quick.filter((q) => !kind || q.kind === kind).map((q) => {
         const options = [...templates].sort((a, b) => Number(b.kind === q.kind) - Number(a.kind === q.kind));
         const v: QuickVal = values[q.kind] ?? { title: q.title, subtitle: q.subtitle };
-        const tpl = options.find((t) => t.id === v.templateId) ?? options[0];
+        const tpl = pickTemplate(options, v.templateId, q.kind);
         const set = (patch: Partial<QuickVal>) => {
           // Remember the selected overlay per section until the operator changes it.
           if (patch.templateId !== undefined) {
