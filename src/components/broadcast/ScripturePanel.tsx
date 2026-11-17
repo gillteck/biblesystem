@@ -49,20 +49,10 @@ export function ScripturePanel({ onPreview, onSendLive, canEdit }: { onPreview: 
     enabled: !!translation,
     queryKey: ["bible-index", translation],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("bible_verses")
-        .select("book,book_order,chapter")
-        .eq("translation", translation)
-        .order("book_order")
-        .limit(20000);
+      // One row per book (with its chapter list); fetching every verse hits the API's 1,000-row cap.
+      const { data, error } = await supabase.rpc("bible_books", { _translation: translation });
       if (error) throw new Error(error.message);
-      const books = new Map<string, { order: number; chapters: Set<number> }>();
-      data.forEach((r) => {
-        const b = books.get(r.book) ?? { order: r.book_order, chapters: new Set() };
-        b.chapters.add(r.chapter);
-        books.set(r.book, b);
-      });
-      return [...books.entries()].sort((a, b) => a[1].order - b[1].order).map(([name, v]) => ({ name, chapters: [...v.chapters].sort((a, b) => a - b) }));
+      return (data ?? []).map((r) => ({ name: r.book, chapters: r.chapters ?? [] }));
     },
   });
 

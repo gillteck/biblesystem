@@ -29,6 +29,20 @@
       "when": 1794899713092,
       "tag": "0003_close_public_session_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794900090177,
+      "tag": "0004_bible_index_function",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794900107627,
+      "tag": "0005_bible_books_function",
+      "breakpoints": true
     }
   ]
 }

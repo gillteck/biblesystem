@@ -210,6 +210,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bible_books: {
+        Args: { _translation: string }
+        Returns: {
+          book: string
+          book_order: number
+          chapters: number[]
+        }[]
+      }
+      bible_index: {
+        Args: { _translation: string }
+        Returns: {
+          book: string
+          book_order: number
+          chapter: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

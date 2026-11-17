@@ -21,3 +21,8 @@ describe("bible file formats", () => {
     expect(r[0]).toMatchObject({ book: "Psalms", chapter: 1, verse: 1 });
   });
 });
+describe("book name variants", () => {
+  it("files that say Psalm keep Psalms in Bible order", () => {
+    expect(parseBibleFile("b.csv", "book,chapter,verse,text\nPsalm,23,1,The Lord is my shepherd")[0]).toMatchObject({ book: "Psalms", book_order: 19 });
+  });
+});

@@ -18,7 +18,9 @@ function bookName(v: unknown): string {
   const s = String(v ?? "").trim();
   if (/^\d+$/.test(s) && BOOKS[Number(s) - 1]) return BOOKS[Number(s) - 1]!;
   const i = OSIS.findIndex((o) => o.toLowerCase() === s.toLowerCase());
-  return i >= 0 ? BOOKS[i]! : s;
+  if (i >= 0) return BOOKS[i]!;
+  const alias: Record<string, string> = { psalm: "Psalms", "song of songs": "Song of Solomon", canticles: "Song of Solomon", revelations: "Revelation", "revelation of john": "Revelation" };
+  return alias[s.toLowerCase()] ?? s;
 }
 
 const ALIAS: Record<string, keyof z.infer<typeof row>> = {
