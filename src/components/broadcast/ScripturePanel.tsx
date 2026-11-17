@@ -64,14 +64,14 @@ export function ScripturePanel({ onPreview, onSendLive, canEdit }: { onPreview: 
       if (search) {
         const m = search.match(/^(.+?)\s+(\d+)(?::(\d+))?$/);
         if (m) {
-          qb = qb.ilike("book", `${m[1]}%`).eq("chapter", Number(m[2]));
+          qb = qb.ilike("book", `${m[1]!.trim().replace(/s$/i, "")}%`).eq("chapter", Number(m[2]));
           if (m[3]) qb = qb.eq("verse", Number(m[3]));
         } else qb = qb.ilike("text", `%${search}%`);
       } else {
         if (chapter == null) return [];
         qb = qb.eq("book", book).eq("chapter", chapter);
       }
-      const { data, error } = await qb.order("book_order").order("chapter").order("verse").limit(100);
+      const { data, error } = await qb.order("book_order").order("chapter").order("verse").limit(search && !/\d/.test(search) ? 100 : 300);
       if (error) throw new Error(error.message);
       return data as Verse[];
     },
