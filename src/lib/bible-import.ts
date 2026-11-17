@@ -7,7 +7,8 @@ const row = z.object({
   text: z.string().trim().min(1).max(2000),
 });
 export type ImportRow = z.infer<typeof row> & { book_order: number };
-type Raw = Record<string, unknown>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Raw = { [k: string]: any };
 
 export const BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
 const OSIS = ["Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","1Sam","2Sam","1Kgs","2Kgs","1Chr","2Chr","Ezra","Neh","Esth","Job","Ps","Prov","Eccl","Song","Isa","Jer","Lam","Ezek","Dan","Hos","Joel","Amos","Obad","Jonah","Mic","Nah","Hab","Zeph","Hag","Zech","Mal","Matt","Mark","Luke","John","Acts","Rom","1Cor","2Cor","Gal","Eph","Phil","Col","1Thess","2Thess","1Tim","2Tim","Titus","Phlm","Heb","Jas","1Pet","2Pet","1John","2John","3John","Jude","Rev"];
@@ -15,9 +16,9 @@ const OSIS = ["Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","1Sam","2Sam"
 /** Numeric book ids (1–66) and OSIS abbreviations become full names; other names pass through. */
 function bookName(v: unknown): string {
   const s = String(v ?? "").trim();
-  if (/^\d+$/.test(s) && BOOKS[Number(s) - 1]) return BOOKS[Number(s) - 1];
+  if (/^\d+$/.test(s) && BOOKS[Number(s) - 1]) return BOOKS[Number(s) - 1]!;
   const i = OSIS.findIndex((o) => o.toLowerCase() === s.toLowerCase());
-  return i >= 0 ? BOOKS[i] : s;
+  return i >= 0 ? BOOKS[i]! : s;
 }
 
 const ALIAS: Record<string, keyof z.infer<typeof row>> = {
@@ -32,8 +33,8 @@ function normalize(r: Raw): Raw {
     const key = ALIAS[k.trim().toLowerCase().replace(/[\s-]/g, "_")] ?? ALIAS[k.trim().toLowerCase().replace(/[\s_-]/g, "")];
     if (key && out[key] === undefined) out[key] = v;
   }
-  if (typeof out.text === "string") out.text = out.text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-  if (out.book !== undefined) out.book = bookName(out.book);
+  if (typeof out["text"] === "string") out["text"] = out["text"].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  if (out["book"] !== undefined) out["book"] = bookName(out["book"]);
   return out;
 }
 
@@ -77,7 +78,7 @@ function fromPlainText(content: string): Raw[] {
   let book = "";
   for (const l of content.split(/\r?\n/)) {
     const m = l.match(/^\s*((?:[1-3]\s?)?[A-Za-z][A-Za-z .]*?)\s+(\d+):(\d+)[\s.:\t-]+(.+)$/);
-    if (m) { book = m[1].trim(); out.push({ book, chapter: m[2], verse: m[3], text: m[4] }); }
+    if (m) { book = m[1]!.trim(); out.push({ book, chapter: m[2], verse: m[3], text: m[4] }); }
   }
   return out;
 }
@@ -85,12 +86,12 @@ function fromPlainText(content: string): Raw[] {
 function fromJson(j: unknown): Raw[] {
   if (Array.isArray(j) && j.length && Array.isArray((j[0] as Raw)?.chapters)) {
     // [{ name|abbrev, chapters: [[text, …] | {chapter, verses}] }]
-    return (j as Raw[]).flatMap((b, bi) => (b.chapters as unknown[]).flatMap((ch, ci) => chapterVerses(b.name ?? b.book ?? b.abbrev ?? bi + 1, ch, ci)));
+    return (j as Raw[]).flatMap((b, bi) => (b["chapters"] as unknown[]).flatMap((ch, ci) => chapterVerses(b["name"] ?? b["book"] ?? b["abbrev"] ?? bi + 1, ch, ci)));
   }
   if (Array.isArray(j)) return j as Raw[];
   const o = j as Raw;
-  if (Array.isArray(o?.verses)) return o.verses as Raw[];
-  if (Array.isArray(o?.books)) return fromJson(o.books);
+  if (Array.isArray(o["verses"])) return o["verses"] as Raw[];
+  if (Array.isArray(o["books"])) return fromJson(o["books"]);
   if (o && typeof o === "object") {
     // { "Genesis": { "1": { "1": "text" } } }
     return Object.entries(o).flatMap(([b, chs]) =>
@@ -102,8 +103,8 @@ function fromJson(j: unknown): Raw[] {
 function chapterVerses(book: unknown, ch: unknown, ci: number): Raw[] {
   if (Array.isArray(ch)) return ch.map((t, vi) => (typeof t === "string" ? { book, chapter: ci + 1, verse: vi + 1, text: t } : { book, chapter: ci + 1, ...(t as Raw) }));
   const c = ch as Raw;
-  const verses = (c.verses ?? []) as unknown[];
-  return verses.map((v, vi) => (typeof v === "string" ? { book, chapter: c.chapter ?? ci + 1, verse: vi + 1, text: v } : { book, chapter: c.chapter ?? ci + 1, ...(v as Raw) }));
+  const verses = (c["verses"] ?? []) as unknown[];
+  return verses.map((v, vi) => (typeof v === "string" ? { book, chapter: c["chapter"] ?? ci + 1, verse: vi + 1, text: v } : { book, chapter: c["chapter"] ?? ci + 1, ...(v as Raw) }));
 }
 
 /** Zefania, OSIS, Beblia/OpenSong style XML. */
