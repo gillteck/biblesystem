@@ -21,7 +21,7 @@
 - Template-level entrance transitions and per-element entrance animations are optional design JSON settings rendered by GraphicStage; editor replay uses the same renderer with animations disabled during editing to preserve broadcast parity and selection stability.
 - Broadcast state lives in `broadcast_sessions` (one row per session id); all writes go through `runBroadcastAction` server fn using the pure `applyAction` reducer in `src/lib/graphics.ts` with optimistic `revision` checks — keeps preview/live semantics in one testable place.
 - Graphics embed the full template design in live/preview JSON, so public output routes never need template read access.
-- `/output/$session` is public, client-only, and syncs via realtime + polling (`useBroadcastSession`), keeping the last valid frame on errors.
+- `/output/$session` is public and polls `/api/public/output/$session` (live frame only, server-side read); sessions are not anon-readable, so preview and other sessions stay private.
 - Roles live in `user_roles` (admin/operator/viewer); first sign-up becomes admin, later ones viewer. RLS uses `is_operator`/`has_role`.
 - Bible text comes only from imported `bible_verses`; AI topic finder returns references only.
 - The control desk keeps its monitor grid separate from the tab workspace; Scripture contains the verse browser and saved queue, and QuickPanel filters by kind for dedicated tabs — preserves monitor placement while giving verses readable space.

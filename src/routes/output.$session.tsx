@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { GraphicStage } from "@/components/broadcast/GraphicRenderer";
-import { useBroadcastSession } from "@/hooks/use-broadcast-session";
+import { usePublicOutput } from "@/hooks/use-public-output";
 import { parseOutputMode, resolveOutput, STAGE_H, STAGE_W } from "@/lib/graphics";
 
 export const Route = createFileRoute("/output/$session")({
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/output/$session")({
 function Output() {
   const { session } = Route.useParams();
   const { mode, debug } = Route.useSearch();
-  const { state } = useBroadcastSession(session, { pollMs: 3000 });
+  const { state } = usePublicOutput(session);
   const out = resolveOutput(state, parseOutputMode(mode));
   const [measure, setMeasure] = useState<{ scale: number; width: number; height: number } | null>(null);
 
