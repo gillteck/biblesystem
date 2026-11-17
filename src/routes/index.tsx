@@ -1,3 +1,4 @@
+import logo from "@/assets/pmcc-logo.png.asset.json";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Radio, BookOpen, MonitorUp } from "lucide-react";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+      <img src={logo.url} alt="PMCC logo" className="mb-6 h-32 w-auto" />
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary">Broadcast graphics desk</p>
       <h1 className="mt-4 max-w-3xl font-display text-6xl font-semibold leading-tight text-foreground md:text-7xl">
         Put the Word on screen, without missing a beat.

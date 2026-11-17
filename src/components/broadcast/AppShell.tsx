@@ -4,6 +4,7 @@ import { Radio, LayoutTemplate, MonitorUp, Shield, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-role";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/pmcc-logo.png.asset.json";
 
 const nav = [
   { to: "/control", label: "Control", icon: Radio },
@@ -27,8 +28,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 backdrop-blur lg:gap-5 lg:px-6">
-        <Link to="/control" className="min-w-0 font-display text-xl font-semibold text-primary sm:shrink-0">
-          Sanctuary Broadcast
+        <Link to="/control" className="flex min-w-0 items-center gap-2 font-display text-xl font-semibold text-primary sm:shrink-0">
+          <img src={logo.url} alt="PMCC logo" className="h-10 w-auto" />
+          <span className="truncate">Sanctuary Broadcast</span>
         </Link>
         <nav className="flex shrink-0 gap-1" aria-label="Main">
           {nav.map((n) => (

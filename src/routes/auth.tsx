@@ -1,3 +1,4 @@
+import logo from "@/assets/pmcc-logo.png.asset.json";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -68,6 +69,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8">
+        <img src={logo.url} alt="PMCC logo" className="mx-auto mb-4 h-24 w-auto" />
         <h1 className="font-display text-3xl font-semibold text-primary">Sanctuary Broadcast</h1>
         <p className="mt-1 text-sm text-muted-foreground">{mode === "in" ? "Operator sign in" : "Create an account"}</p>
         {sent ? (
