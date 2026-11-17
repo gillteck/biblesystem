@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { parseBibleFile } from "@/lib/bible-import";
+import { BIBLE_FILE_ACCEPT, parseBibleFile } from "@/lib/bible-import";
 import { useMe } from "@/hooks/use-role";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,13 +123,13 @@ function BibleImport() {
     <section className="rounded-lg border border-border bg-card p-4">
       <h2 className="text-lg font-semibold">Import Bible translation</h2>
       <p className="text-sm text-muted-foreground">
-        Upload CSV (header: book,chapter,verse,text) or JSON (array of {"{book, chapter, verse, text}"}). Only import translations you are licensed to display. A short public-domain KJV sample is included.
+        Upload CSV, TSV, JSON, XML (OSIS, Zefania, Beblia) or plain text lines like “John 3:16 For God so loved…”. Books can be names, abbreviations or numbers 1–66. Only import translations you are licensed to display. A short public-domain KJV sample is included.
       </p>
       <form onSubmit={run} className="mt-3 grid gap-3 sm:grid-cols-2">
         <div><Label htmlFor="c">Code</Label><Input id="c" required maxLength={12} placeholder="WEB" value={code} onChange={(e) => setCode(e.target.value)} /></div>
         <div><Label htmlFor="n">Name</Label><Input id="n" required placeholder="World English Bible" value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div><Label htmlFor="l">License</Label><Input id="l" required value={license} onChange={(e) => setLicense(e.target.value)} /></div>
-        <div><Label htmlFor="f">File</Label><Input id="f" type="file" accept=".csv,.json" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
+        <div><Label htmlFor="f">File</Label><Input id="f" type="file" accept={BIBLE_FILE_ACCEPT} required onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
         <div className="sm:col-span-2 flex items-center gap-3">
           <Button type="submit" disabled={progress !== null}>Import</Button>
           {progress !== null && <Progress value={Math.min(progress, 100)} className="flex-1" />}
