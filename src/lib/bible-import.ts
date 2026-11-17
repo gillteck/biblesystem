@@ -84,7 +84,7 @@ function fromPlainText(content: string): Raw[] {
 }
 
 function fromJson(j: unknown): Raw[] {
-  if (Array.isArray(j) && j.length && Array.isArray((j[0] as Raw)?.chapters)) {
+  if (Array.isArray(j) && j.length && Array.isArray((j[0] as Raw)?.["chapters"])) {
     // [{ name|abbrev, chapters: [[text, …] | {chapter, verses}] }]
     return (j as Raw[]).flatMap((b, bi) => (b["chapters"] as unknown[]).flatMap((ch, ci) => chapterVerses(b["name"] ?? b["book"] ?? b["abbrev"] ?? bi + 1, ch, ci)));
   }
