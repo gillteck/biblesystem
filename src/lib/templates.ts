@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { designSchema, type Design, type Graphic, type Layout } from "./graphics";
 
 export interface TemplateRow {
+  default_for?: string | null;
   id: string;
   name: string;
   kind: string;
