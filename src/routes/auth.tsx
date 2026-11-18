@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { usernameEmail } from "@/lib/username-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,36 +25,25 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"username" | "email">("username");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => data.user && navigate({ to: "/control" }));
-    const { data } = supabase.auth.onAuthStateChange((e, s) => {
-      if (e === "SIGNED_IN" && s) navigate({ to: "/control" });
-    });
-    return () => data.subscription.unsubscribe();
   }, [navigate]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      } else {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: window.location.origin + "/control" },
-        });
-        if (error) throw error;
-        if (!data.session) setSent(true);
-      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email: mode === "username" ? usernameEmail(email) : email.trim(),
+        password,
+      });
+      if (error) throw new Error("Sign-in failed. Check your username or email and password.");
+      await navigate({ to: "/control" });
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -71,39 +61,34 @@ function AuthPage() {
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8">
         <img src={logo.url} alt="PMCC logo" className="mx-auto mb-4 h-24 w-auto" />
         <h1 className="font-display text-3xl font-semibold text-primary">Sanctuary Broadcast</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{mode === "in" ? "Operator sign in" : "Create an account"}</p>
-        {sent ? (
-          <p role="status" className="mt-6 rounded-md bg-preview/15 p-3 text-sm">
-            Check your email to confirm your account, then sign in.
-          </p>
-        ) : (
+        <p className="mt-1 text-sm text-muted-foreground">Operator sign in</p>
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Label htmlFor="email">{mode === "username" ? "Username" : "Email"}</Label>
+              <Input id="email" type={mode === "username" ? "text" : "email"} autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="pw">Password</Label>
-              <Input id="pw" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Sign up"}
+              {busy ? "Please wait…" : "Sign in"}
             </Button>
           </form>
-        )}
         <Button variant="outline" className="mt-3 w-full" onClick={google}>
           Continue with Google
         </Button>
-        <button
+        <Button variant="ghost"
           type="button"
           className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-foreground"
           onClick={() => {
-            setMode(mode === "in" ? "up" : "in");
-            setSent(false);
+            setMode(mode === "username" ? "email" : "username");
+            setEmail("");
+            setPassword("");
           }}
         >
-          {mode === "in" ? "New operator? Create an account" : "Have an account? Sign in"}
-        </button>
+          {mode === "username" ? "Sign in with an existing email account" : "Sign in with a username"}
+        </Button>
       </div>
     </div>
   );

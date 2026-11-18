@@ -50,6 +50,13 @@
       "when": 1794900719660,
       "tag": "0006_template_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795028595693,
+      "tag": "0007_profile_usernames",
+      "breakpoints": true
     }
   ]
 }

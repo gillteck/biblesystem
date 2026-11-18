@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Username sign-in maps normalized handles to synthetic auth emails, stores unique handles in profiles, and validates passwords through Cloud Auth; provision confirmed accounts with the admin API rather than embedding credentials or changing global email confirmation.
 - Paired scripture frames embed full-screen and lower-third graphics inside the existing live/preview JSON and commit through one broadcast action; output mode selects its complete design so both audiences update in the same revision without extra session rows.
 - Automatic text sizing uses DOM measurements and a bounded binary search in the shared renderer, refitting on text, geometry and font loading changes so editor, monitors and output stay consistent without modifying saved designs.
 - Animation presets are pure, client-safe motion-only transformations of design JSON; applying a preset never changes content, geometry, layout or assets, and uses the shared renderer for replay and broadcast.

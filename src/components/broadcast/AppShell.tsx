@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-role";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/pmcc-logo.png.asset.json";
+import { accountLabel } from "@/lib/username-auth";
 
 const nav = [
   { to: "/control", label: "Control", icon: Radio },
@@ -49,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
           {me.data && (
             <span className="hidden text-muted-foreground xl:inline">
-              {me.data.user.email} ·{" "}
+              {accountLabel(me.data.user.email)} ·{" "}
               <span className="font-mono text-xs uppercase text-primary">
                 {me.data.isAdmin ? "admin" : me.data.isOperator ? "operator" : "viewer"}
               </span>
