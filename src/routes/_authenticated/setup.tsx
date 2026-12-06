@@ -56,7 +56,7 @@ function Setup() {
           </div>
         </section>
       ))}
-      <p className="text-xs text-muted-foreground">Output pages are public read-only links: anyone with the URL can see what is live, but nobody can change it without an operator login. Use the published site URL in production.</p>
+      <p className="text-xs text-muted-foreground">Output pages are public read-only links: anyone with the URL can see what is live, but nobody can change it without an operator login. These URLs are permanent — they never change while the session exists, so save them once in OBS or vMix.</p>
     </div>
   );
 }
