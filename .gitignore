@@ -16,12 +16,15 @@ dist-ssr
 .nitro
 *.local
 
+<<<<<<< HEAD
 # Environment files
 .env
 .env.local
 .env.*.local
 .env.lovable.bak
 
+=======
+>>>>>>> 2b799cbcf892ed835de3c209516402decbe07eb2
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
