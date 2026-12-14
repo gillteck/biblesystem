@@ -4,7 +4,7 @@ import { fitStage } from "@/lib/stage-fit";
 import { fitFontSize } from "@/lib/text-fit";
 
 /** Text that auto-fits its element box: shrinks long text until it fits, grows short text to fill the area. */
-function FitText({ el, value }: { el: GraphicElement; value: string }) {
+function MeasuredText({ el, value }: { el: GraphicElement; value: string }) {
   const base = el.fontSize ?? 40;
   const ref = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState(base);
@@ -41,6 +41,31 @@ function FitText({ el, value }: { el: GraphicElement; value: string }) {
     <span ref={ref} style={{ width: "100%", fontSize: size, overflowWrap: "anywhere", minWidth: 0 }}>
       {value}
     </span>
+  );
+}
+
+/** Keep the overlay steady while outgoing and incoming text crossfade. */
+function FitText({ el, value, animate }: { el: GraphicElement; value: string; animate: boolean }) {
+  const [frame, setFrame] = useState({ value, previous: null as string | null });
+  if (frame.value !== value) {
+    setFrame({ value, previous: animate ? frame.value : null });
+  }
+  useEffect(() => {
+    if (frame.previous === null) return;
+    const timer = setTimeout(() => setFrame((current) => ({ ...current, previous: null })), 300);
+    return () => clearTimeout(timer);
+  }, [frame.value, frame.previous]);
+
+  const changing = animate && frame.previous !== null;
+  return (
+    <>
+      {changing && <div key={`out-${frame.value}`} aria-hidden="true" className="gfx-text-layer gfx-text-out">
+        <MeasuredText el={el} value={frame.previous ?? ""} />
+      </div>}
+      <div key={frame.value} className={`gfx-text-layer${changing ? " gfx-text-in" : ""}`}>
+        <MeasuredText el={el} value={frame.value} />
+      </div>
+    </>
   );
 }
 
@@ -101,7 +126,7 @@ export function GraphicStage({
       >
         {design && (
           <div
-            key={animKey}
+            key={`${JSON.stringify(design)}-${animKey?.startsWith("replay-") ? animKey : ""}`}
             data-testid="graphic"
             className="gfx-motion"
             style={{ position: "absolute", inset: 0, background: design.background,
@@ -145,7 +170,7 @@ export function GraphicStage({
                       el.align === "center" ? "center" : el.align === "right" ? "flex-end" : "flex-start",
                   } as CSSProperties}
                 >
-                  {el.type === "text" && <FitText el={el} value={bindText(el.text ?? "", data)} />}
+                  {el.type === "text" && <FitText el={el} value={bindText(el.text ?? "", data)} animate={animate && design.transition !== "none"} />}
                   {el.type === "image" && el.src && (
                     <img src={el.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   )}

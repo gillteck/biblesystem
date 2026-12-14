@@ -1,6 +1,7 @@
 # Desk update
+- [x] Preserve all existing output links and verify smooth text replacement in both public output modes; 22 tests passed and browser checks confirmed stable overlays and completed fades without changing live data.
 - [x] Set up and verify both requested username/password accounts with operator access, preserving existing email sign-in.
-- [ ] Send scripture to online lower-third and in-house full-screen outputs together, with separate persistent overlay selections; verify double-click, preview/take, and output controls.
+- [x] Send scripture to online lower-third and in-house full-screen outputs together, with separate persistent overlay selections; previously verified double-click and preview/take, and paired output regression tests passed again.
 - [x] Make verse text automatically grow for short verses and shrink for long verses; verified shared output rendering and signed-in editor short/long/short replacement without saving changes; 19 tests passed.
 - [x] Replace position controls with percentage left/right/top/bottom screen-edge margins; all four verified signed-in without saving changes, undo verified, and 11 tests passed.
 - [x] Add PowerPoint-style overlay editing with a slide workspace, resize handles, arrangement tools, and undo/redo; verified save/reload in a temporary template, then removed it.

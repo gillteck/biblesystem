@@ -152,7 +152,13 @@
 @keyframes gfx-slide-right { from { opacity: 0; transform: translateX(-120px) } to { opacity: var(--gfx-opacity, 1); transform: none } }
 @keyframes gfx-zoom { from { opacity: 0; transform: scale(.9) } to { opacity: var(--gfx-opacity, 1); transform: none } }
 .gfx-motion { animation-fill-mode: both; }
+.gfx-text-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: inherit; }
+@keyframes gfx-text-out { from { opacity: 1 } to { opacity: 0 } }
+.gfx-text-in { animation: gfx-fade 300ms ease-in-out both; }
+.gfx-text-out { animation: gfx-text-out 300ms ease-in-out both; }
 @media (prefers-reduced-motion: reduce) {
+  .gfx-text-in { animation: none !important; }
+  .gfx-text-out { display: none; }
   .gfx-motion { animation: none !important; }
   .onair-pulse { animation: none !important; }
 }
