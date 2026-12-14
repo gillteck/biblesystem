@@ -1,5 +1,5 @@
 # Desk update
-- [ ] Move the app to the user's new Supabase project without changing published output links: retrieve the completed export, restore and test the destination, transfer template photos, then switch the backend connection and verify sign-in and both output modes.
+- [ ] Finish the move to the user's new Supabase project without changing published output links. The database is restored and the isolated app passed sign-in, operator, 66-book Bible, 10-template, and both output-mode checks. Waiting for the user to select Settings → General → External Supabase and upload the template-assets ZIP; Google sign-in is disabled at the destination and needs separate provider setup.
 - [x] Preserve all existing output links and verify smooth text replacement in both public output modes; 22 tests passed and browser checks confirmed stable overlays and completed fades without changing live data.
 - [x] Set up and verify both requested username/password accounts with operator access, preserving existing email sign-in.
 - [x] Send scripture to online lower-third and in-house full-screen outputs together, with separate persistent overlay selections; previously verified double-click and preview/take, and paired output regression tests passed again.
