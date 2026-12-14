@@ -1,0 +1,18 @@
+# Desk update
+- [ ] Finish the move to the user's new Supabase project. The destination is verified complete: 5 users, 5 identities, 3 translations, 62,233 verses, 10 templates, 13 roles, 2 broadcast sessions, 1 saved verse, 2 storage objects. The app still runs on the original Lovable Cloud connection, and Lovable only offers the external-Supabase connect option to projects without a backend yet, so the switch needs an explicit decision: keep the current backend, or remove this app's backend and then connect the new project. Google sign-in needs separate provider setup at the destination.
+- [x] Preserve all existing output links and verify smooth text replacement in both public output modes; 22 tests passed and browser checks confirmed stable overlays and completed fades without changing live data.
+- [x] Set up and verify both requested username/password accounts with operator access, preserving existing email sign-in.
+- [x] Send scripture to online lower-third and in-house full-screen outputs together, with separate persistent overlay selections; previously verified double-click and preview/take, and paired output regression tests passed again.
+- [x] Make verse text automatically grow for short verses and shrink for long verses; verified shared output rendering and signed-in editor short/long/short replacement without saving changes; 19 tests passed.
+- [x] Replace position controls with percentage left/right/top/bottom screen-edge margins; all four verified signed-in without saving changes, undo verified, and 11 tests passed.
+- [x] Add PowerPoint-style overlay editing with a slide workspace, resize handles, arrangement tools, and undo/redo; verified save/reload in a temporary template, then removed it.
+- [x] Automatically fit the full designed overlay to the output viewport without distortion; 29 tests passed and signed-in editor/output verified at desktop, 16:9, 4:3, and portrait sizes.
+- [x] Add reusable scripture and lower-third animation presets; verified all five presets, replay and saved settings.
+- [x] Change element position and dimensions to percentage controls and test conversions.
+- [x] Verify double-click verse switching with the selected designed overlay, uploaded photo, and published output links; isolated test data removed.
+- [x] Verify output links and live updates without leaving test content on air (all modes and public fallback passed; hosted preview requires access, publishing remains a user action).
+- [x] Add editable template transitions, element animations, timing, and replay.
+- [x] Balance monitor sizes, toolbar spacing, and verse workspace across screen widths.
+- [x] Keep preview and live above the controls and tab workspace.
+- [x] Replace tabs with Scripture, Preacher name, and Service info.
+- [x] Present verse rows beside the saved preacher list and verify the signed-in desk.
