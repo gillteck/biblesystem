@@ -1,0 +1,3 @@
+CREATE POLICY "Signed in can read template assets" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'template-assets');
+CREATE POLICY "Operators upload template assets" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'template-assets' AND public.is_operator(auth.uid()));
+CREATE POLICY "Operators delete template assets" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'template-assets' AND public.is_operator(auth.uid()));
